@@ -171,6 +171,14 @@ def get_instrument_by_symbol(symbol: str) -> Optional[Instrument]:
     for inst in CANONICAL_INSTRUMENTS.values():
         if inst.instrument_id.upper().replace("/", "") == norm or inst.symbol.upper().replace(" ", "") == norm:
             return inst
+        if ":" in inst.instrument_id:
+            raw_id = inst.instrument_id.split(":")[-1].upper()
+            if raw_id == norm:
+                return inst
+    if norm.endswith("USDT"):
+        alt = norm[:-4] + "USD"
+        if alt in CANONICAL_INSTRUMENTS:
+            return CANONICAL_INSTRUMENTS[alt]
     if ":" in norm:
         suffix = norm.split(":")[-1]
         if suffix in CANONICAL_INSTRUMENTS:

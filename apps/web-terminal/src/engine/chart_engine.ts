@@ -47,7 +47,7 @@ export class OstraChartEngine {
 
   // Real-time Provider Metadata
   public providerSource: string = "SIMULATED";
-  public dataState: "LIVE" | "DELAYED" | "SIMULATED" | "CLOSED" | "UNAVAILABLE" = "SIMULATED";
+  public dataState: "LIVE" | "DELAYED" | "SIMULATED" | "CLOSED" | "UNAVAILABLE" | "INDICATIVE" = "SIMULATED";
 
   // Chart Rendering Style
   public chartStyle: ChartStyle = 'CANDLESTICK';
@@ -98,7 +98,11 @@ export class OstraChartEngine {
     this.loadDrawings();
   }
 
-  public setInstrument(inst: Instrument, source: string, state: "LIVE" | "DELAYED" | "SIMULATED" | "CLOSED" | "UNAVAILABLE") {
+  public setInstrument(
+    inst: Instrument,
+    source: string,
+    state: "LIVE" | "DELAYED" | "SIMULATED" | "CLOSED" | "UNAVAILABLE" | "INDICATIVE"
+  ) {
     this.instrument = inst;
     this.providerSource = source;
     this.dataState = state;
@@ -391,8 +395,8 @@ export class OstraChartEngine {
       this.renderCrosshair(ctx, chartAreaWidth, mainHeight);
     }
 
-    // 10. Data State Provenance Badge
-    this.renderDataStateBadge(ctx);
+    // 10. Data State Provenance Badge (Disabled in canvas - rendered exclusively in HTML HUD)
+    // this.renderDataStateBadge(ctx);
   }
 
   private renderGrid(ctx: CanvasRenderingContext2D, width: number, height: number) {
@@ -564,7 +568,7 @@ export class OstraChartEngine {
       const volHeight = (candle.volume / maxVol) * maxVolumeHeight;
       const isBullish = candle.close >= candle.open;
 
-      ctx.fillStyle = isBullish ? 'rgba(34, 201, 139, 0.30)' : 'rgba(240, 91, 104, 0.30)';
+      ctx.fillStyle = isBullish ? (this.colors.volUp || 'rgba(46, 189, 133, 0.25)') : (this.colors.volDown || 'rgba(240, 91, 104, 0.25)');
       ctx.fillRect(
         Math.floor(x - barWidth / 2),
         Math.floor(height - volHeight),

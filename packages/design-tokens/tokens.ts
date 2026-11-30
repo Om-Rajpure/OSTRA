@@ -1,4 +1,4 @@
-// OSTRA TypeScript Design Tokens
+// OSTRA TypeScript Design Tokens — v2.1 Refined Palette
 export interface OstraThemeColors {
   bgRoot: string;
   bgSecondary: string;
@@ -20,59 +20,66 @@ export interface OstraThemeColors {
   focusRing: string;
   chartGrid: string;
   chartCrosshair: string;
+  // Volume (softened)
+  volUp: string;
+  volDown: string;
 }
 
 export const AmberDarkColors: OstraThemeColors = {
-  bgRoot: "#0B0B0D",
-  bgSecondary: "#141416",
-  bgSurface: "#141416",
-  bgElevated: "#1E1E21",
-  bgHover: "rgba(255, 255, 255, 0.06)",
-  borderHairline: "rgba(255, 255, 255, 0.09)",
-  borderSubtle: "rgba(255, 255, 255, 0.04)",
-  textPrimary: "#F5F5F5",
-  textSecondary: "#A1A1AA",
-  textMuted: "#71717A",
-  colorAmber: "#F5A623",
-  colorAmberHover: "#FFC45C",
-  colorAmberBg: "rgba(245, 166, 35, 0.12)",
-  colorBullish: "#22C98B",
-  colorBullishBg: "rgba(34, 201, 139, 0.12)",
-  colorBearish: "#F05B68",
-  colorBearishBg: "rgba(240, 91, 104, 0.12)",
-  focusRing: "#F5A623",
-  chartGrid: "rgba(255, 255, 255, 0.04)",
-  chartCrosshair: "#71717A",
+  bgRoot:        '#0B0E13',
+  bgSecondary:   '#11151B',
+  bgSurface:     '#11151B',
+  bgElevated:    '#171C24',
+  bgHover:       'rgba(255, 255, 255, 0.04)',
+  borderHairline:'#1F2630',
+  borderSubtle:  '#1A2030',
+  textPrimary:   '#E6E9EE',
+  textSecondary: '#9AA4B2',
+  textMuted:     '#667085',
+  colorAmber:    '#F5A524',
+  colorAmberHover:'#FFB84D',
+  colorAmberBg:  'rgba(245, 165, 36, 0.10)',
+  colorBullish:  '#2EBD85',
+  colorBullishBg:'rgba(46, 189, 133, 0.10)',
+  colorBearish:  '#F05B68',
+  colorBearishBg:'rgba(240, 91, 104, 0.10)',
+  focusRing:     '#F5A524',
+  chartGrid:     'rgba(255, 255, 255, 0.035)',
+  chartCrosshair:'rgba(150, 165, 185, 0.5)',
+  volUp:         'rgba(46, 189, 133, 0.35)',
+  volDown:       'rgba(240, 91, 104, 0.35)',
 };
 
 export const WarmLightColors: OstraThemeColors = {
-  bgRoot: "#F5F6F8",
-  bgSecondary: "#EEF0F3",
-  bgSurface: "#FFFFFF",
-  bgElevated: "#FFFFFF",
-  bgHover: "rgba(0, 0, 0, 0.05)",
-  borderHairline: "#E4E4E7",
-  borderSubtle: "#F4F4F5",
-  textPrimary: "#18181B",
-  textSecondary: "#52525B",
-  textMuted: "#71717A",
-  colorAmber: "#F5A623",
-  colorAmberHover: "#FFC45C",
-  colorAmberBg: "rgba(245, 166, 35, 0.12)",
-  colorBullish: "#22C98B",
-  colorBullishBg: "rgba(34, 201, 139, 0.10)",
-  colorBearish: "#F05B68",
-  colorBearishBg: "rgba(240, 91, 104, 0.10)",
-  focusRing: "#F5A623",
-  chartGrid: "rgba(0, 0, 0, 0.04)",
-  chartCrosshair: "#71717A",
+  bgRoot:        '#F4F5F7',
+  bgSecondary:   '#FFFFFF',
+  bgSurface:     '#FFFFFF',
+  bgElevated:    '#F0F1F3',
+  bgHover:       'rgba(0, 0, 0, 0.04)',
+  borderHairline:'#DDE1E7',
+  borderSubtle:  '#E8EAED',
+  textPrimary:   '#1A1D23',
+  textSecondary: '#4A5568',
+  textMuted:     '#8896A5',
+  colorAmber:    '#D97706',
+  colorAmberHover:'#F59E0B',
+  colorAmberBg:  'rgba(217, 119, 6, 0.08)',
+  colorBullish:  '#16A34A',
+  colorBullishBg:'rgba(22, 163, 74, 0.08)',
+  colorBearish:  '#DC2626',
+  colorBearishBg:'rgba(220, 38, 38, 0.08)',
+  focusRing:     '#D97706',
+  chartGrid:     'rgba(0, 0, 0, 0.04)',
+  chartCrosshair:'rgba(100, 115, 130, 0.5)',
+  volUp:         'rgba(22, 163, 74, 0.28)',
+  volDown:       'rgba(220, 38, 38, 0.28)',
 };
 
 export const OstraDimensions = {
-  headerHeight: 44,
-  subtoolbarHeight: 42,
-  leftToolbarWidth: 48,
-  rightPanelWidth: 320,
-  bottomCockpitCollapsed: 36,
-  bottomCockpitExpanded: 220,
+  headerHeight: 48,
+  toolbarHeight: 40,
+  leftDockWidth: 44,
+  rightPanelWidth: 300,
+  cockpitCollapsed: 36,
+  cockpitExpanded: 200,
 };

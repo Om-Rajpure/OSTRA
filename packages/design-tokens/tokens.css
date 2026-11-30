@@ -1,77 +1,243 @@
-/* OSTRA Design Tokens — Dual-Theme Specification (Amber Dark & Warm Light) */
+/* ============================================================
+   OSTRA Design Tokens v2.1 — Elegant Minimal Palette
+   Phase 2.1 refinement: reduced visual noise, premium feel
+   ============================================================ */
+
+/* ---- Dark theme (Amber Dark / default) ---- */
 :root,
 [data-theme="dark"] {
-  --bg-root: #0B0B0D;
-  --bg-secondary: #141416;
-  --bg-surface: #141416;
-  --bg-elevated: #1E1E21;
-  --bg-hover: rgba(255, 255, 255, 0.06);
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-subtle: rgba(255, 255, 255, 0.04);
-  --text-primary: #F5F5F5;
-  --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
-  --color-amber: #F5A623;
-  --color-amber-hover: #FFC45C;
-  --color-amber-bg: rgba(245, 166, 35, 0.12);
-  --color-bullish: #22C98B;
-  --color-bullish-bg: rgba(34, 201, 139, 0.12);
-  --color-bearish: #F05B68;
-  --color-bearish-bg: rgba(240, 91, 104, 0.12);
-  --focus-ring: #F5A623;
-  --chart-grid: rgba(255, 255, 255, 0.04);
-  --chart-crosshair: #71717A;
-  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-dropdown: 0 16px 36px rgba(0, 0, 0, 0.65);
-  --hero-glow: radial-gradient(circle at 50% 0%, rgba(245, 166, 35, 0.15) 0%, transparent 70%);
+  /* Backgrounds — structured depth */
+  --bg:        #0B0E13;
+  --panel:     #11151B;
+  --panel-2:   #171C24;
+  --panel-3:   #1D2330;
+  --border:    #1F2630;
+  --border-2:  #252E3D;
+
+  /* Text — clear contrast hierarchy */
+  --text:      #E6E9EE;
+  --text-2:    #9AA4B2;
+  --text-3:    #667085;
+
+  /* Semantic financial colours — reserved for data only */
+  --up:        #2EBD85;
+  --up-bg:     rgba(46, 189, 133, 0.10);
+  --down:      #F05B68;
+  --down-bg:   rgba(240, 91, 104, 0.10);
+
+  /* Brand accent — use sparingly */
+  --accent:    #F5A524;
+  --accent-bg: rgba(245, 165, 36, 0.10);
+  --accent-dim: rgba(245, 165, 36, 0.60);
+
+  /* Interactive surfaces */
+  --hover:     rgba(255, 255, 255, 0.04);
+  --active:    rgba(255, 255, 255, 0.07);
+  --selected:  rgba(245, 165, 36, 0.08);
+
+  /* Chart-specific */
+  --chart-bg:    #0B0E13;
+  --chart-grid:  rgba(255, 255, 255, 0.04);
+  --chart-cross: rgba(150, 165, 185, 0.5);
+
+  /* Candles — slightly softened */
+  --candle-up:    #2EBD85;
+  --candle-down:  #F05B68;
+  --vol-up:       rgba(46, 189, 133, 0.35);
+  --vol-down:     rgba(240, 91, 104, 0.35);
+
+  /* Radius & spacing */
+  --radius:  6px;
+  --radius-s: 4px;
+  --radius-l: 8px;
 
   /* Dimensions */
-  --header-height: 44px;
-  --subtoolbar-height: 42px;
-  --left-toolbar-width: 48px;
-  --right-panel-width: 320px;
-  --bottom-cockpit-height: 220px;
+  --header-h:    48px;
+  --toolbar-h:   40px;
+  --left-dock-w: 44px;
+  --right-panel-w: 300px;
+  --cockpit-h:   200px;
+  --cockpit-h-collapsed: 36px;
 
   /* Typography */
   --font-display: 'Rajdhani', sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Roboto Mono', monospace;
+  --font-ui:      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:    'Roboto Mono', 'Courier New', monospace;
+
+  /* Shadows */
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md:  0 4px 16px rgba(0,0,0,0.5);
+  --shadow-lg:  0 8px 32px rgba(0,0,0,0.6);
+
+  /* Transitions */
+  --t-fast:   120ms ease;
+  --t-normal: 180ms ease;
 }
 
+/* ---- Light theme (Warm Light) ---- */
 [data-theme="light"] {
-  --bg-root: #F5F6F8;
-  --bg-secondary: #EEF0F3;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #FFFFFF;
-  --bg-hover: rgba(0, 0, 0, 0.05);
-  --border-hairline: #E4E4E7;
-  --border-subtle: #F4F4F5;
-  --text-primary: #18181B;
-  --text-secondary: #52525B;
-  --text-muted: #71717A;
-  --color-amber: #F5A623;
-  --color-amber-hover: #FFC45C;
-  --color-amber-bg: rgba(245, 166, 35, 0.12);
-  --color-bullish: #22C98B;
-  --color-bullish-bg: rgba(34, 201, 139, 0.10);
-  --color-bearish: #F05B68;
-  --color-bearish-bg: rgba(240, 91, 104, 0.10);
-  --focus-ring: #F5A623;
-  --chart-grid: rgba(0, 0, 0, 0.04);
-  --chart-crosshair: #71717A;
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-dropdown: 0 12px 28px rgba(0, 0, 0, 0.15);
-  --hero-glow: radial-gradient(circle at 50% 0%, rgba(245, 166, 35, 0.08) 0%, transparent 70%);
+  --bg:        #F4F5F7;
+  --panel:     #FFFFFF;
+  --panel-2:   #F0F1F3;
+  --panel-3:   #E8EAED;
+  --border:    #DDE1E7;
+  --border-2:  #C9CDD5;
 
-  /* Dimensions */
-  --header-height: 44px;
-  --subtoolbar-height: 42px;
-  --left-toolbar-width: 48px;
-  --right-panel-width: 320px;
-  --bottom-cockpit-height: 220px;
+  --text:      #1A1D23;
+  --text-2:    #4A5568;
+  --text-3:    #8896A5;
 
-  /* Typography */
+  --up:        #16A34A;
+  --up-bg:     rgba(22, 163, 74, 0.08);
+  --down:      #DC2626;
+  --down-bg:   rgba(220, 38, 38, 0.08);
+
+  --accent:    #D97706;
+  --accent-bg: rgba(217, 119, 6, 0.08);
+  --accent-dim: rgba(217, 119, 6, 0.55);
+
+  --hover:     rgba(0, 0, 0, 0.04);
+  --active:    rgba(0, 0, 0, 0.07);
+  --selected:  rgba(217, 119, 6, 0.08);
+
+  --chart-bg:   #FAFBFC;
+  --chart-grid: rgba(0, 0, 0, 0.05);
+  --chart-cross: rgba(100, 115, 130, 0.5);
+
+  --candle-up:    #16A34A;
+  --candle-down:  #DC2626;
+  --vol-up:       rgba(22, 163, 74, 0.30);
+  --vol-down:     rgba(220, 38, 38, 0.30);
+
+  --radius:   6px;
+  --radius-s: 4px;
+  --radius-l: 8px;
+
+  --header-h:    48px;
+  --toolbar-h:   40px;
+  --left-dock-w: 44px;
+  --right-panel-w: 300px;
+  --cockpit-h:   200px;
+  --cockpit-h-collapsed: 36px;
+
   --font-display: 'Rajdhani', sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Roboto Mono', monospace;
+  --font-ui:      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:    'Roboto Mono', 'Courier New', monospace;
+
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md:  0 4px 16px rgba(0,0,0,0.12);
+  --shadow-lg:  0 8px 32px rgba(0,0,0,0.16);
+
+  --t-fast:   120ms ease;
+  --t-normal: 180ms ease;
+}
+
+/* ============================================================
+   Global resets & base styles
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+button { cursor: pointer; }
+
+a { color: inherit; text-decoration: none; }
+
+/* Custom scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-2);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-3);
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* SVG icon alignment */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* Price flash animations */
+@keyframes flash-up {
+  0%   { background: var(--up-bg); }
+  100% { background: transparent; }
+}
+@keyframes flash-down {
+  0%   { background: var(--down-bg); }
+  100% { background: transparent; }
+}
+.flash-up   { animation: flash-up   600ms ease forwards; }
+.flash-down { animation: flash-down 600ms ease forwards; }
+
+/* Skeleton loader */
+@keyframes shimmer {
+  0%   { opacity: 0.4; }
+  50%  { opacity: 0.7; }
+  100% { opacity: 0.4; }
+}
+.skeleton {
+  background: var(--panel-2);
+  border-radius: var(--radius-s);
+  animation: shimmer 1.4s ease infinite;
+}
+
+/* Tooltip */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel-3);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--border);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t-fast);
+  z-index: 999;
+}
+[data-tooltip]:hover::after {
+  opacity: 1;
 }

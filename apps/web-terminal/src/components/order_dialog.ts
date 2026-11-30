@@ -168,6 +168,17 @@ export class OrderDialog {
     });
   }
 
+  public updateInstrument(instrument: Instrument, currentPrice: number) {
+    this.options.instrument = instrument;
+    this.options.currentPrice = currentPrice;
+    const symEl = this.container.querySelector('#orderModalSymbol') as HTMLElement;
+    if (symEl) symEl.innerText = instrument.symbol;
+    if (this.priceInput && this.orderType === 'MARKET') {
+      this.priceInput.value = currentPrice.toString();
+    }
+    this.recalculate();
+  }
+
   public open(instrument: Instrument, currentPrice: number) {
     this.options.instrument = instrument;
     this.options.currentPrice = currentPrice;
