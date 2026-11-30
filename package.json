@@ -1,0 +1,11 @@
+{
+  "name": "OSTRA",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OSTRA Professional Multi-Market Supercharts",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

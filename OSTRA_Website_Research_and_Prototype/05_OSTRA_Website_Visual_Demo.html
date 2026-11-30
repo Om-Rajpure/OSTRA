@@ -1,0 +1,4535 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSTRA — Multi-Market Trading & Advanced Technical Analysis</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. CSS DESIGN TOKENS (AMBER DARK & WARM LIGHT)
+       ========================================================================== */
+    :root,
+    [data-theme="dark"] {
+      --bg-root: #0B0B0D;
+      --bg-secondary: #141416;
+      --bg-surface: #141416;
+      --bg-elevated: #1E1E21;
+      --bg-hover: rgba(255, 255, 255, 0.05);
+      --border-hairline: #283447;
+      --border-subtle: rgba(40, 52, 71, 0.6);
+      --text-primary: #F5F5F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #929AAA;
+      --color-amber: #F5A623;
+      --color-amber-hover: #FFC45C;
+      --color-amber-bg: rgba(245, 166, 35, 0.12);
+      --color-bullish: #22C98B;
+      --color-bullish-bg: rgba(34, 201, 139, 0.12);
+      --color-bearish: #F05B68;
+      --color-bearish-bg: rgba(240, 91, 104, 0.12);
+      --focus-ring: #F5A623;
+      --chart-grid: rgba(40, 52, 71, 0.45);
+      --chart-crosshair: #929AAA;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.5);
+      --shadow-dropdown: 0 12px 32px rgba(0, 0, 0, 0.7);
+      --hero-glow: radial-gradient(circle at 50% 0%, rgba(245, 166, 35, 0.15) 0%, transparent 70%);
+      --badge-live-bg: rgba(34, 201, 139, 0.15);
+      --badge-live-text: #22C98B;
+    }
+
+    [data-theme="light"] {
+      --bg-root: #F5F6F8;
+      --bg-secondary: #EEF0F3;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #FFFFFF;
+      --bg-hover: rgba(0, 0, 0, 0.04);
+      --border-hairline: #E2E6EB;
+      --border-subtle: rgba(226, 230, 235, 0.8);
+      --text-primary: #20242B;
+      --text-secondary: #68717D;
+      --text-muted: #929AA5;
+      --color-amber: #C47719;
+      --color-amber-hover: #A96012;
+      --color-amber-bg: rgba(196, 119, 25, 0.10);
+      --color-bullish: #16865C;
+      --color-bullish-bg: rgba(22, 134, 92, 0.10);
+      --color-bearish: #D94B50;
+      --color-bearish-bg: rgba(217, 75, 80, 0.10);
+      --focus-ring: #D99A3D;
+      --chart-grid: rgba(226, 230, 235, 0.75);
+      --chart-crosshair: #68717D;
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
+      --shadow-dropdown: 0 12px 28px rgba(0, 0, 0, 0.12);
+      --hero-glow: radial-gradient(circle at 50% 0%, rgba(196, 119, 25, 0.12) 0%, transparent 70%);
+      --badge-live-bg: rgba(22, 134, 92, 0.12);
+      --badge-live-text: #16865C;
+    }
+
+    /* Core Reset & Typography */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; min-height: 100vh;
+      background-color: var(--bg-root);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    h1, h2, h3, h4, .brand-text, .section-heading, .title-display {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .font-mono {
+      font-family: 'Roboto Mono', monospace;
+      font-feature-settings: "tnum";
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    /* ==========================================================================
+       2. TOP BAR & PERSISTENT DEMO CONTROLS
+       ========================================================================== */
+    .prototype-bar {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 6px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .proto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(245, 166, 35, 0.3);
+    }
+
+    .view-switcher {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-root);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .view-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .view-btn.active {
+      background: var(--color-amber);
+      color: #0B0B0D;
+    }
+
+    .view-btn:hover:not(.active) {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .proto-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--color-amber);
+    }
+
+    /* ==========================================================================
+       3. PUBLIC WEBSITE MAIN HEADER
+       ========================================================================== */
+    .site-header {
+      background: var(--bg-root);
+      border-bottom: 1px solid var(--border-hairline);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 35px;
+      z-index: 990;
+      transition: background-color 0.2s;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .logo-container {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-secondary) 100%);
+      border: 1px solid var(--color-amber);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-family: 'Roboto Mono', monospace;
+      color: var(--color-amber);
+      margin-left: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link {
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s, background-color 0.15s;
+    }
+
+    .nav-link:hover, .nav-item:hover .nav-link {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .nav-chevron {
+      transition: transform 0.2s;
+    }
+
+    .nav-item:hover .nav-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Dropdown Menus */
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      box-shadow: var(--shadow-dropdown);
+      min-width: 260px;
+      padding: 8px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 1000;
+    }
+
+    .nav-item:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .dropdown-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .dropdown-text h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .dropdown-text p {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-pill-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      transition: all 0.15s;
+    }
+
+    .search-pill-btn:hover {
+      border-color: var(--color-amber);
+      color: var(--text-primary);
+    }
+
+    .kbd-shortcut {
+      background: var(--bg-secondary);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-family: 'Roboto Mono', monospace;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-link {
+      padding: 8px 14px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-link:hover {
+      color: var(--color-amber);
+    }
+
+    .btn-primary {
+      background: var(--color-amber);
+      color: #0B0B0D;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--color-amber-hover);
+      transform: translateY(-1px);
+    }
+
+    .mobile-menu-toggle {
+      display: none;
+      font-size: 20px;
+      color: var(--text-primary);
+      padding: 6px;
+    }
+
+    /* ==========================================================================
+       4. TICKER STRIP (MULTI-MARKET TELEMETRY)
+       ========================================================================== */
+    .market-ticker-strip {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-hairline);
+      height: 38px;
+      overflow-x: auto;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      scrollbar-width: none;
+    }
+    .market-ticker-strip::-webkit-scrollbar { display: none; }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px;
+      font-size: 12px;
+      border-right: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .ticker-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .ticker-symbol {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .ticker-venue {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .ticker-price {
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .ticker-delta {
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 600;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .delta-bullish { color: var(--color-bullish); }
+    .delta-bearish { color: var(--color-bearish); }
+
+    /* ==========================================================================
+       5. VIEW CONTAINERS
+       ========================================================================== */
+    .view-content {
+      display: none;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    .view-content.active-view {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       6. VIEW 1: HOMEPAGE SECTIONS
+       ========================================================================== */
+    .hero-section {
+      position: relative;
+      padding: 72px 24px 64px;
+      text-align: center;
+      background: var(--hero-glow);
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+      border: 1px solid rgba(245, 166, 35, 0.3);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.1;
+      max-width: 900px;
+      margin: 0 auto 20px;
+      color: var(--text-primary);
+    }
+
+    .hero-title span {
+      color: var(--color-amber);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(15px, 2vw, 18px);
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto 36px;
+      line-height: 1.6;
+    }
+
+    .hero-ctas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .btn-hero-primary {
+      background: var(--color-amber);
+      color: #0B0B0D;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(245, 166, 35, 0.3);
+      transition: all 0.15s;
+    }
+
+    .btn-hero-primary:hover {
+      background: var(--color-amber-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-hero-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      padding: 12px 26px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .btn-hero-secondary:hover {
+      border-color: var(--color-amber);
+      background: var(--bg-hover);
+    }
+
+    /* Hero Interactive Chart Preview */
+    .hero-chart-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .chart-demo-header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .symbol-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .active-symbol {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-bullish);
+      box-shadow: 0 0 8px var(--color-bullish);
+    }
+
+    .timeframe-pill-list {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-root);
+      padding: 2px 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .tf-pill {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .tf-pill.active {
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+    }
+
+    .chart-svg-box {
+      width: 100%;
+      height: 420px;
+      background: var(--bg-root);
+      position: relative;
+    }
+
+    /* Bento Grid Features Section */
+    .section-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 48px;
+    }
+
+    .section-tag {
+      color: var(--color-amber);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: clamp(26px, 3.5vw, 38px);
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .bento-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 28px;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bento-card:hover {
+      border-color: var(--color-amber);
+      transform: translateY(-2px);
+    }
+
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+
+    .bento-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+    }
+
+    .bento-card h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .bento-card p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Multi-Market Grid */
+    .market-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .market-tab-btn {
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .market-tab-btn.active {
+      background: var(--color-amber);
+      color: #0B0B0D;
+      border-color: var(--color-amber);
+    }
+
+    .market-showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .market-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .market-card:hover {
+      border-color: var(--color-amber);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .symbol-info h4 {
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    .symbol-info span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .market-session-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .badge-live {
+      background: var(--badge-live-bg);
+      color: var(--badge-live-text);
+    }
+
+    .badge-closed {
+      background: rgba(146, 154, 165, 0.15);
+      color: var(--text-muted);
+    }
+
+    .card-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .card-price {
+      font-size: 18px;
+      font-weight: 600;
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    /* Final CTA Banner */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-secondary) 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 60px 32px;
+      text-align: center;
+      margin: 40px auto;
+      max-width: 1200px;
+      position: relative;
+    }
+
+    .cta-banner h2 {
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+
+    .cta-banner p {
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 32px;
+      font-size: 16px;
+    }
+
+        /* ==========================================================================
+       7. VIEW 2: TRADING WORKSPACE (TRADINGVIEW PROPORTION & DENSITY REVISION)
+       ========================================================================== */
+    .workspace-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 35px);
+      background: var(--bg-root);
+      overflow: hidden;
+      font-size: 12px;
+    }
+
+    /* Workspace Top Toolbar */
+    .chart-topbar {
+      height: 44px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      flex-shrink: 0;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .symbol-search-trigger {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .symbol-search-trigger:hover {
+      border-color: var(--color-amber);
+    }
+
+    .topbar-btn {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .topbar-btn:hover, .topbar-btn.active {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .topbar-btn.active {
+      color: var(--color-amber);
+    }
+
+    .topbar-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .topbar-icon-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border-hairline);
+      margin: 0 4px;
+    }
+
+    /* Workspace Body Split */
+    .workspace-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Left Drawing Toolbar (~48px) */
+    .drawing-sidebar {
+      width: 46px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0;
+      gap: 2px;
+      flex-shrink: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      user-select: none;
+    }
+    .drawing-sidebar::-webkit-scrollbar { display: none; }
+
+    .draw-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      width: 100%;
+      padding: 2px 0;
+    }
+
+    .draw-divider {
+      width: 24px;
+      height: 1px;
+      background: var(--border-hairline);
+      margin: 4px 0;
+    }
+
+    .draw-tool-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      position: relative;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .draw-tool-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .draw-tool-btn.active {
+      color: var(--color-amber);
+      background: var(--color-amber-bg);
+    }
+
+    .draw-tool-btn .flyout-indicator {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 0 3px 3px;
+      border-color: transparent transparent var(--text-muted) transparent;
+    }
+
+    /* Center Chart Pane */
+    .chart-center-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg-root);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    /* Chart Canvas Header & Telemetry Overlay */
+    .chart-header-overlay {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .chart-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      background: rgba(11, 11, 13, 0.75);
+      backdrop-filter: blur(4px);
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      width: fit-content;
+    }
+
+    [data-theme="light"] .chart-title-row {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .chart-instrument-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill-green {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--color-bullish);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--color-bullish-bg);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .sub-pill-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* OHLC Readout Line */
+    .chart-ohlc-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: rgba(11, 11, 13, 0.6);
+      backdrop-filter: blur(3px);
+      padding: 2px 8px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+
+    [data-theme="light"] .chart-ohlc-line {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .chart-ohlc-line strong {
+      color: var(--text-primary);
+    }
+
+    /* One-Click Buy / Sell Pill Bar */
+    .chart-quick-trade-bar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 2px;
+      width: fit-content;
+      box-shadow: var(--shadow-card);
+      margin-top: 2px;
+    }
+
+    .quick-sell-btn {
+      background: var(--color-bearish);
+      color: #FFFFFF;
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .quick-spread-label {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 0 6px;
+    }
+
+    .quick-buy-btn {
+      background: #2563EB;
+      color: #FFFFFF;
+      font-family: 'Roboto Mono', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .chart-vol-ticks-label {
+      font-size: 10px;
+      font-family: 'Roboto Mono', monospace;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    /* Floating Favorites Toolbar Capsule */
+    .floating-fav-toolbar {
+      position: absolute;
+      top: 18px;
+      right: 28px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      padding: 3px 8px;
+      box-shadow: var(--shadow-dropdown);
+      cursor: move;
+    }
+
+    .fav-tool-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .fav-tool-icon:hover {
+      color: var(--color-amber);
+      background: var(--bg-hover);
+    }
+
+    /* Chart SVG Canvas */
+    .chart-canvas-wrapper {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* Bottom Chart Range & Timezone Bar */
+    .chart-bottom-range-bar {
+      height: 28px;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .range-pills-list {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .range-pill-btn {
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-family: 'Roboto Mono', monospace;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .range-pill-btn:hover, .range-pill-btn.active {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .range-pill-btn.active {
+      color: var(--color-amber);
+      font-weight: 700;
+    }
+
+    /* RIGHT SIDE SPLIT: Analytical Panel (~320px) + Far-Right Icon Rail (~44px) */
+    .right-analytical-panel {
+      width: 320px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      transition: width 0.2s ease, transform 0.2s ease;
+    }
+
+    .right-analytical-panel.collapsed {
+      width: 0 !important;
+      border-left: none;
+      overflow: hidden;
+    }
+
+    /* Watchlist Section in Right Panel */
+    .watchlist-pane {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+      max-height: 290px;
+      background: var(--bg-surface);
+    }
+
+    .watchlist-header {
+      height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-secondary);
+    }
+
+    .wl-title-dropdown {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .wl-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .wl-table-header {
+      display: grid;
+      grid-template-columns: 100px 1fr 60px 55px;
+      padding: 6px 10px;
+      font-size: 10px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-secondary);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .wl-scrollable-list {
+      overflow-y: auto;
+      max-height: 230px;
+    }
+
+    .wl-table-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 60px 55px;
+      align-items: center;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(40, 52, 71, 0.25);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      transition: background 0.1s;
+    }
+
+    [data-theme="light"] .wl-table-row {
+      border-bottom: 1px solid rgba(226, 230, 235, 0.5);
+    }
+
+    .wl-table-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .wl-table-row.selected {
+      background: var(--color-amber-bg);
+      border-left: 2px solid var(--color-amber);
+    }
+
+    .wl-sym-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wl-sym-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      color: var(--color-amber);
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Selected Instrument Details Section */
+    .instrument-details-pane {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-surface);
+      overflow-y: auto;
+    }
+
+    .inst-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .inst-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inst-badge-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-amber);
+      color: #0B0B0D;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .inst-symbol-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .inst-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-secondary);
+    }
+
+    .inst-full-name {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inst-category-type {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .inst-hero-price-box {
+      margin: 4px 0 2px;
+    }
+
+    .inst-big-price {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .inst-price-currency {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .inst-delta-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .inst-status-label {
+      font-size: 11px;
+      color: var(--color-bullish);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    /* Volume Telemetry Row */
+    .inst-vol-block {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .vol-data-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-family: 'Roboto Mono', monospace;
+      margin-bottom: 6px;
+    }
+
+    .vol-col span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .vol-col strong {
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+
+    .vol-ratio-bar-bg {
+      height: 4px;
+      background: rgba(40, 52, 71, 0.4);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    [data-theme="light"] .vol-ratio-bar-bg {
+      background: rgba(226, 230, 235, 0.8);
+    }
+
+    .vol-ratio-fill {
+      height: 100%;
+      background: #0284C7;
+      width: 78%;
+      border-radius: 2px;
+    }
+
+    /* Related News Card */
+    .inst-news-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .news-meta-row {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .news-headline-text {
+      font-size: 12px;
+      color: var(--text-primary);
+      font-weight: 500;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .news-headline-text:hover {
+      color: var(--color-amber);
+    }
+
+    .news-more-link {
+      font-size: 11px;
+      color: var(--color-amber);
+      margin-top: 6px;
+      display: inline-block;
+      font-weight: 600;
+    }
+
+    /* Far-Right Vertical Icon Rail (~44px) */
+    .far-right-rail {
+      width: 44px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0;
+      gap: 6px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .rail-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+    }
+
+    .rail-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .rail-btn.active {
+      color: var(--color-amber);
+      background: var(--color-amber-bg);
+      border-right: 2px solid var(--color-amber);
+    }
+
+    /* ==========================================================================
+       8. VIEW 3: MARKETS OVERVIEW
+       ========================================================================== */
+    .markets-view-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .markets-hero {
+      margin-bottom: 32px;
+    }
+
+    .movers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .mover-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .mover-card h3 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ==========================================================================
+       9. VIEW 4: SCREENER PREVIEW
+       ========================================================================== */
+    .screener-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .screener-filter-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-root);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+      border-color: var(--color-amber);
+    }
+
+    .screener-table-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    .screener-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .screener-table th {
+      background: var(--bg-secondary);
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      cursor: pointer;
+    }
+
+    .screener-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+    }
+
+    .screener-table tr:hover td {
+      background: var(--bg-hover);
+    }
+
+    .rating-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .rating-strong-buy {
+      background: var(--color-bullish-bg);
+      color: var(--color-bullish);
+    }
+
+    .rating-buy {
+      background: rgba(34, 201, 139, 0.08);
+      color: var(--color-bullish);
+    }
+
+    .rating-neutral {
+      background: rgba(146, 154, 165, 0.12);
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       10. VIEW 5: TOOLS & PRODUCTS HUB
+       ========================================================================== */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .tool-hub-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+
+    .tool-hub-card:hover {
+      border-color: var(--color-amber);
+      transform: translateY(-2px);
+    }
+
+    .tool-card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+    }
+
+    /* ==========================================================================
+       11. VIEW 6: COMMUNITY & LEARNING
+       ========================================================================== */
+    .community-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .idea-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .idea-card:hover {
+      border-color: var(--color-amber);
+    }
+
+    .idea-chart-thumb {
+      height: 180px;
+      background: var(--bg-secondary);
+      position: relative;
+    }
+
+    .direction-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .dir-long { background: var(--color-bullish); color: #0B0B0D; }
+    .dir-short { background: var(--color-bearish); color: #FFFFFF; }
+
+    .idea-content {
+      padding: 16px;
+    }
+
+    .idea-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .idea-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    /* ==========================================================================
+       12. GLOBAL FOOTER
+       ========================================================================== */
+    .site-footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-hairline);
+      padding: 60px 24px 30px;
+      margin-top: 60px;
+    }
+
+    .footer-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+
+    .footer-brand p {
+      color: var(--text-secondary);
+      max-width: 300px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .footer-col h4 {
+      font-size: 14px;
+      color: var(--color-amber);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-col a {
+      color: var(--text-secondary);
+      font-size: 13px;
+      transition: color 0.15s;
+    }
+
+    .footer-col a:hover {
+      color: var(--text-primary);
+    }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       13. INTERACTIVE MODALS
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: grid;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      box-shadow: var(--shadow-dropdown);
+      width: 100%;
+      max-width: 540px;
+      overflow: hidden;
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+    }
+
+    .modal-body {
+      padding: 20px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .close-btn {
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .close-btn:hover { color: var(--text-primary); }
+
+    /* Order Ticket Form */
+    .order-type-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .order-tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      font-weight: 700;
+      border-radius: 6px;
+      background: var(--bg-root);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .order-tab.active-buy {
+      background: var(--color-bullish);
+      color: #0B0B0D;
+      border-color: var(--color-bullish);
+    }
+
+    .order-tab.active-sell {
+      background: var(--color-bearish);
+      color: #FFFFFF;
+      border-color: var(--color-bearish);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg-root);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13px;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-amber);
+    }
+
+    /* Responsive Queries */
+    @media (max-width: 1024px) {
+      .bento-card.col-8, .bento-card.col-4, .bento-card.col-6 { grid-column: span 12; }
+      .movers-grid { grid-template-columns: 1fr; }
+      .footer-container { grid-template-columns: 1fr 1fr; }
+      .right-sidebar { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .search-pill-btn, .btn-link { display: none; }
+      .mobile-menu-toggle { display: block; }
+      .site-header { padding: 0 16px; }
+      .drawing-sidebar { display: none; }
+      .footer-container { grid-template-columns: 1fr; }
+      .prototype-bar { flex-direction: column; gap: 8px; align-items: flex-start; }
+      .view-switcher { overflow-x: auto; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       1. TOP PROTOTYPE BAR (AUDIT CONTROLS & THEME TOGGLE)
+       ========================================================================== -->
+  <div class="prototype-bar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span class="proto-badge">OSTRA VISUAL PROTOTYPE &middot; v1.0</span>
+      <span>Stage 1: Design Review &amp; Approval</span>
+    </div>
+
+    <!-- Multi-View Switcher -->
+    <div class="view-switcher">
+      <button class="view-btn active" onclick="switchView('view-home')">1. Homepage</button>
+      <button class="view-btn" onclick="switchView('view-chart')">2. Chart Workspace</button>
+      <button class="view-btn" onclick="switchView('view-markets')">3. Markets Hub</button>
+      <button class="view-btn" onclick="switchView('view-screener')">4. Screener</button>
+      <button class="view-btn" onclick="switchView('view-tools')">5. Tools</button>
+      <button class="view-btn" onclick="switchView('view-community')">6. Community</button>
+    </div>
+
+    <div class="proto-right">
+      <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+        </svg>
+        <span id="themeLabel">Amber Dark</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       2. GLOBAL PUBLIC HEADER (SHOWN IN MARKETING VIEWS)
+       ========================================================================== -->
+  <header class="site-header" id="globalHeader">
+    <div class="header-left">
+      <!-- OSTRA Approved Brand Logo -->
+      <div class="brand-lockup" onclick="switchView('view-home')">
+        <div class="logo-container">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="var(--color-amber)" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M8 14L11 10.5L13.5 12.5L16.5 8.5" stroke="var(--color-bullish)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">OSTRA</span>
+          <span class="brand-tag">TERMINAL</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menus with Mega Dropdowns -->
+      <ul class="nav-links">
+        <li class="nav-item">
+          <a href="javascript:void(0)" class="nav-link" onclick="switchView('view-markets')">
+            Markets
+            <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </a>
+          <div class="dropdown-menu">
+            <div class="dropdown-item" onclick="switchView('view-markets')">
+              <div class="dropdown-icon">₹</div>
+              <div class="dropdown-text">
+                <h4>Indian Equities</h4>
+                <p>NSE NIFTY 50, BSE SENSEX, F&amp;O</p>
+              </div>
+            </div>
+            <div class="dropdown-item" onclick="switchView('view-markets')">
+              <div class="dropdown-icon">$</div>
+              <div class="dropdown-text">
+                <h4>US Equities</h4>
+                <p>S&amp;P 500, NASDAQ, Mega-cap Tech</p>
+              </div>
+            </div>
+            <div class="dropdown-item" onclick="switchView('view-markets')">
+              <div class="dropdown-icon">&#8383;</div>
+              <div class="dropdown-text">
+                <h4>Cryptocurrency</h4>
+                <p>24/7 Spot &amp; Perpetual Futures</p>
+              </div>
+            </div>
+            <div class="dropdown-item" onclick="switchView('view-markets')">
+              <div class="dropdown-icon">&euro;</div>
+              <div class="dropdown-text">
+                <h4>Forex &amp; Commodities</h4>
+                <p>EUR/USD, Gold (XAUUSD), Crude Oil</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a href="javascript:void(0)" class="nav-link" onclick="switchView('view-tools')">
+            Products
+            <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </a>
+          <div class="dropdown-menu">
+            <div class="dropdown-item" onclick="switchView('view-chart')">
+              <div class="dropdown-icon">&#x2131;</div>
+              <div class="dropdown-text">
+                <h4>Supercharts Terminal</h4>
+                <p>Full-precision multi-timeframe analysis</p>
+              </div>
+            </div>
+            <div class="dropdown-item" onclick="switchView('view-screener')">
+              <div class="dropdown-icon">&#9776;</div>
+              <div class="dropdown-text">
+                <h4>Multi-Market Screener</h4>
+                <p>Filter stocks, crypto &amp; forex by technicals</p>
+              </div>
+            </div>
+            <div class="dropdown-item" onclick="switchView('view-tools')">
+              <div class="dropdown-icon">&#9638;</div>
+              <div class="dropdown-text">
+                <h4>Sector Heatmaps</h4>
+                <p>Visual market-cap performance treemaps</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a href="javascript:void(0)" class="nav-link" onclick="switchView('view-tools')">Tools</a>
+        </li>
+        <li class="nav-item">
+          <a href="javascript:void(0)" class="nav-link" onclick="switchView('view-community')">Community</a>
+        </li>
+        <li class="nav-item">
+          <a href="javascript:void(0)" class="nav-link" onclick="switchView('view-community')">Learn</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Header Right Controls -->
+    <div class="header-right">
+      <button class="search-pill-btn" onclick="openSearchModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span>Search symbols</span>
+        <span class="kbd-shortcut">Ctrl+K</span>
+      </button>
+
+      <a href="javascript:void(0)" class="btn-link" onclick="openOrderModal('NIFTY 50', 24150.50)">Sign In</a>
+      <button class="btn-primary" onclick="switchView('view-chart')">
+        <span>Launch Terminal</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="mobile-menu-toggle" onclick="alert('Mobile Navigation Menu: [Homepage, Chart Terminal, Markets, Screener, Tools, Community]')">&#9776;</button>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       3. LIVE STREAMING TICKER STRIP (MULTI-MARKET)
+       ========================================================================== -->
+  <div class="market-ticker-strip" id="tickerStrip">
+    <div class="ticker-item" onclick="loadSymbolInChart('NIFTY 50', '24,150.50', '+184.20 (+0.77%)', true)">
+      <span class="ticker-symbol">NIFTY 50</span><span class="ticker-venue">NSE</span>
+      <span class="ticker-price">24,150.50</span>
+      <span class="ticker-delta delta-bullish">&#9650; +0.77%</span>
+    </div>
+    <div class="ticker-item" onclick="loadSymbolInChart('SENSEX', '79,802.40', '+582.10 (+0.73%)', true)">
+      <span class="ticker-symbol">SENSEX</span><span class="ticker-venue">BSE</span>
+      <span class="ticker-price">79,802.40</span>
+      <span class="ticker-delta delta-bullish">&#9650; +0.73%</span>
+    </div>
+    <div class="ticker-item" onclick="loadSymbolInChart('RELIANCE', '₹1,268.40', '+14.80 (+1.18%)', true)">
+      <span class="ticker-symbol">RELIANCE</span><span class="ticker-venue">NSE</span>
+      <span class="ticker-price">₹1,268.40</span>
+      <span class="ticker-delta delta-bullish">&#9650; +1.18%</span>
+    </div>
+    <div class="ticker-item" onclick="loadSymbolInChart('AAPL', '$234.90', '-1.40 (-0.59%)', false)">
+      <span class="ticker-symbol">AAPL</span><span class="ticker-venue">NASDAQ</span>
+      <span class="ticker-price">$234.90</span>
+      <span class="ticker-delta delta-bearish">&#9660; -0.59%</span>
+    </div>
+    <div class="ticker-item" onclick="loadSymbolInChart('NVDA', '$142.20', '+3.80 (+2.75%)', true)">
+      <span class="ticker-symbol">NVDA</span><span class="ticker-venue">NASDAQ</span>
+      <span class="ticker-price">$142.20</span>
+      <span class="ticker-delta delta-bullish">&#9650; +2.75%</span>
+    </div>
+    <div class="ticker-item" onclick="loadSymbolInChart('BTCUSDT', '$97,420.00', '+2,150.00 (+2.26%)', true)">
+      <span class="ticker-symbol">BTC/USDT</span><span class="ticker-venue">CRYPTO</span>
+      <span class="ticker-price">$97,420.00</span>
+      <span class="ticker-delta delta-bullish">&#9650; +2.26%</span>
+    </div>
+    <div class="ticker-item" onclick="loadSymbolInChart('EURUSD', '1.05425', '-0.00185 (-0.18%)', false)">
+      <span class="ticker-symbol">EUR/USD</span><span class="ticker-venue">FX</span>
+      <span class="ticker-price">1.0542<sup>5</sup></span>
+      <span class="ticker-delta delta-bearish">&#9660; -0.18%</span>
+    </div>
+    <div class="ticker-item" onclick="loadSymbolInChart('XAUUSD', '$2,652.80', '+18.40 (+0.70%)', true)">
+      <span class="ticker-symbol">GOLD</span><span class="ticker-venue">COMMODITY</span>
+      <span class="ticker-price">$2,652.80</span>
+      <span class="ticker-delta delta-bullish">&#9650; +0.70%</span>
+    </div>
+    <div class="ticker-item" onclick="loadSymbolInChart('CRUDEOIL', '$68.90', '-0.65 (-0.93%)', false)">
+      <span class="ticker-symbol">CRUDE OIL</span><span class="ticker-venue">WTI</span>
+      <span class="ticker-price">$68.90</span>
+      <span class="ticker-delta delta-bearish">&#9660; -0.93%</span>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       VIEW 1: HOMEPAGE (MARKETING & PRODUCT SHOWCASE)
+       ========================================================================== -->
+  <div class="view-content active-view" id="view-home">
+    
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-badge">
+        <span class="live-dot"></span>
+        <span>NEXT-GENERATION MULTI-MARKET TERMINAL</span>
+      </div>
+      <h1 class="hero-title">Where Serious Traders <span>Chart, Analyze &amp; Trade</span></h1>
+      <p class="hero-subtitle">High-precision charting across Indian Equities (NSE/BSE), US Stocks, Crypto 24/7, Forex &amp; Commodities with professional technical tools and zero simulated risk.</p>
+      
+      <div class="hero-ctas">
+        <button class="btn-hero-primary" onclick="switchView('view-chart')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+          <span>Launch Supercharts Terminal</span>
+        </button>
+        <button class="btn-hero-secondary" onclick="switchView('view-screener')">
+          Explore Multi-Market Screener
+        </button>
+      </div>
+
+      <!-- Live Interactive Chart Preview Container -->
+      <div class="hero-chart-container">
+        <div class="chart-demo-header">
+          <div class="symbol-pill-group">
+            <span class="active-symbol" id="heroChartTicker">NIFTY 50 &middot; NSE</span>
+            <span class="market-session-badge badge-live">LIVE IST</span>
+            <span class="ticker-price font-mono" id="heroChartPrice">24,150.50</span>
+            <span class="ticker-delta delta-bullish" id="heroChartDelta">+184.20 (+0.77%)</span>
+          </div>
+          <div class="timeframe-pill-list">
+            <span class="tf-pill" onclick="setHeroTf(this, '1m')">1m</span>
+            <span class="tf-pill" onclick="setHeroTf(this, '5m')">5m</span>
+            <span class="tf-pill active" onclick="setHeroTf(this, '15m')">15m</span>
+            <span class="tf-pill" onclick="setHeroTf(this, '1h')">1h</span>
+            <span class="tf-pill" onclick="setHeroTf(this, '1D')">1D</span>
+          </div>
+        </div>
+        
+        <!-- Interactive SVG Chart Canvas -->
+        <div class="chart-svg-box">
+          <svg id="heroSvgChart" width="100%" height="100%" viewBox="0 0 1000 420" preserveAspectRatio="none">
+            <!-- Grid Lines -->
+            <line x1="0" y1="80" x2="1000" y2="80" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="4,4"/>
+            <line x1="0" y1="160" x2="1000" y2="160" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="4,4"/>
+            <line x1="0" y1="240" x2="1000" y2="240" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="4,4"/>
+            <line x1="0" y1="320" x2="1000" y2="320" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="4,4"/>
+            <line x1="200" y1="0" x2="200" y2="420" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="4,4"/>
+            <line x1="400" y1="0" x2="400" y2="420" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="4,4"/>
+            <line x1="600" y1="0" x2="600" y2="420" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="4,4"/>
+            <line x1="800" y1="0" x2="800" y2="420" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="4,4"/>
+
+            <!-- Candlestick Graphic Representation -->
+            <!-- Bullish group -->
+            <line x1="80" y1="240" x2="80" y2="180" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="74" y="195" width="12" height="35" fill="var(--color-bullish)" rx="1"/>
+            
+            <line x1="130" y1="220" x2="130" y2="170" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="124" y="180" width="12" height="30" fill="var(--color-bullish)" rx="1"/>
+
+            <!-- Bearish group -->
+            <line x1="180" y1="160" x2="180" y2="230" stroke="var(--color-bearish)" stroke-width="1.5"/>
+            <rect x="174" y="180" width="12" height="40" fill="var(--color-bearish)" rx="1"/>
+
+            <!-- Bullish run -->
+            <line x1="230" y1="230" x2="230" y2="160" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="224" y="170" width="12" height="50" fill="var(--color-bullish)" rx="1"/>
+
+            <line x1="280" y1="190" x2="280" y2="130" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="274" y="140" width="12" height="40" fill="var(--color-bullish)" rx="1"/>
+
+            <line x1="330" y1="170" x2="330" y2="120" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="324" y="130" width="12" height="30" fill="var(--color-bullish)" rx="1"/>
+
+            <!-- Bearish dip -->
+            <line x1="380" y1="110" x2="380" y2="190" stroke="var(--color-bearish)" stroke-width="1.5"/>
+            <rect x="374" y="130" width="12" height="45" fill="var(--color-bearish)" rx="1"/>
+
+            <line x1="430" y1="160" x2="430" y2="210" stroke="var(--color-bearish)" stroke-width="1.5"/>
+            <rect x="424" y="170" width="12" height="30" fill="var(--color-bearish)" rx="1"/>
+
+            <!-- Reversal and Expansion -->
+            <line x1="480" y1="215" x2="480" y2="140" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="474" y="150" width="12" height="55" fill="var(--color-bullish)" rx="1"/>
+
+            <line x1="530" y1="165" x2="530" y2="105" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="524" y="115" width="12" height="40" fill="var(--color-bullish)" rx="1"/>
+
+            <line x1="580" y1="130" x2="580" y2="80" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="574" y="90" width="12" height="35" fill="var(--color-bullish)" rx="1"/>
+
+            <line x1="630" y1="110" x2="630" y2="150" stroke="var(--color-bearish)" stroke-width="1.5"/>
+            <rect x="624" y="105" width="12" height="35" fill="var(--color-bearish)" rx="1"/>
+
+            <line x1="680" y1="130" x2="680" y2="60" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="674" y="70" width="12" height="50" fill="var(--color-bullish)" rx="1"/>
+
+            <line x1="730" y1="85" x2="730" y2="50" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="724" y="55" width="12" height="25" fill="var(--color-bullish)" rx="1"/>
+
+            <line x1="780" y1="70" x2="780" y2="110" stroke="var(--color-bearish)" stroke-width="1.5"/>
+            <rect x="774" y="65" width="12" height="35" fill="var(--color-bearish)" rx="1"/>
+
+            <line x1="830" y1="95" x2="830" y2="40" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="824" y="45" width="12" height="40" fill="var(--color-bullish)" rx="1"/>
+
+            <line x1="880" y1="65" x2="880" y2="35" stroke="var(--color-bullish)" stroke-width="1.5"/>
+            <rect x="874" y="40" width="12" height="20" fill="var(--color-bullish)" rx="1"/>
+
+            <!-- Moving Average Lines (EMA 20 Amber & EMA 50 Slate) -->
+            <path d="M 74 210 Q 230 190, 430 180 T 680 85 T 880 45" fill="none" stroke="var(--color-amber)" stroke-width="2"/>
+            <path d="M 74 235 Q 280 200, 480 195 T 730 110 T 880 75" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="3,3"/>
+
+            <!-- Volume Histogram at bottom -->
+            <rect x="74" y="370" width="12" height="35" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="124" y="380" width="12" height="25" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="174" y="360" width="12" height="45" fill="var(--color-bearish)" opacity="0.35"/>
+            <rect x="224" y="350" width="12" height="55" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="274" y="365" width="12" height="40" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="324" y="380" width="12" height="25" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="374" y="355" width="12" height="50" fill="var(--color-bearish)" opacity="0.35"/>
+            <rect x="424" y="375" width="12" height="30" fill="var(--color-bearish)" opacity="0.35"/>
+            <rect x="474" y="340" width="12" height="65" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="524" y="360" width="12" height="45" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="574" y="370" width="12" height="35" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="624" y="365" width="12" height="40" fill="var(--color-bearish)" opacity="0.35"/>
+            <rect x="674" y="330" width="12" height="75" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="724" y="350" width="12" height="55" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="774" y="360" width="12" height="45" fill="var(--color-bearish)" opacity="0.35"/>
+            <rect x="824" y="325" width="12" height="80" fill="var(--color-bullish)" opacity="0.35"/>
+            <rect x="874" y="345" width="12" height="60" fill="var(--color-bullish)" opacity="0.35"/>
+
+            <!-- Current Price Level Line -->
+            <line x1="0" y1="48" x2="1000" y2="48" stroke="var(--color-amber)" stroke-width="1" stroke-dasharray="2,2"/>
+            <rect x="920" y="38" width="80" height="20" fill="var(--color-amber)" rx="3"/>
+            <text x="960" y="52" fill="#0B0B0D" font-family="Roboto Mono" font-size="11" font-weight="700" text-anchor="middle">24,150.50</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Section: Key Platform Capabilities -->
+    <section class="section-container">
+      <div class="section-header">
+        <div class="section-tag">ENGINEERED FOR ACCURACY</div>
+        <h2 class="section-title">The Complete Technical Cockpit</h2>
+        <p class="section-desc">From micro-tick intraday order execution to macroeconomic trend mapping, OSTRA provides institutional-grade analytical depth.</p>
+      </div>
+
+      <div class="bento-grid">
+        <div class="bento-card col-8">
+          <div class="bento-icon">&#x2131;</div>
+          <h3>Supercharts Terminal Engine</h3>
+          <p>Multi-timeframe charting with 100+ native technical indicators, Fibonacci retracements, pitchforks, and harmonic patterns. Synchronize multiple charts side-by-side across symbols and intervals without lag.</p>
+        </div>
+
+        <div class="bento-card col-4">
+          <div class="bento-icon">&#128276;</div>
+          <h3>Precision Alert Engine</h3>
+          <p>Set price, trendline crossing, and indicator-condition alerts with sub-second cloud delivery via mobile push, browser alerts, and automated webhooks.</p>
+        </div>
+
+        <div class="bento-card col-4">
+          <div class="bento-icon">&#9638;</div>
+          <h3>Multi-Market Screeners</h3>
+          <p>Scan thousands of Indian NSE/BSE equities, US stocks, crypto perpetuals, and forex pairs. Filter by RSI oversold, volume breakouts, and P/E metrics.</p>
+        </div>
+
+        <div class="bento-card col-8">
+          <div class="bento-icon">&#128188;</div>
+          <h3>Zero-Risk Paper Trading Cockpit</h3>
+          <p>Simulate orders in live market conditions with realistic slippage, margin calculations, and stop-loss brackets. Master trading strategies before risking capital.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Market Coverage Tabs Section -->
+    <section class="section-container" style="padding-top: 0;">
+      <div class="section-header">
+        <div class="section-tag">MULTI-ASSET ECOSYSTEM</div>
+        <h2 class="section-title">Five Global Asset Classes, One Platform</h2>
+        <p class="section-desc">Access streaming quotes and real-time technical indicators across diverse financial instruments.</p>
+      </div>
+
+      <div class="market-tabs">
+        <button class="market-tab-btn active" onclick="filterMarketCards(this, 'all')">All Markets</button>
+        <button class="market-tab-btn" onclick="filterMarketCards(this, 'india')">Indian Equities (NSE/BSE)</button>
+        <button class="market-tab-btn" onclick="filterMarketCards(this, 'us')">US Stocks</button>
+        <button class="market-tab-btn" onclick="filterMarketCards(this, 'crypto')">Crypto 24/7</button>
+        <button class="market-tab-btn" onclick="filterMarketCards(this, 'forex')">Forex &amp; Commodities</button>
+      </div>
+
+      <div class="market-showcase-grid" id="marketCardsGrid">
+        <div class="market-card" data-cat="india" onclick="loadSymbolInChart('NIFTY 50', '24,150.50', '+0.77%', true)">
+          <div class="card-top">
+            <div class="symbol-info"><h4>NIFTY 50</h4><span>NSE &middot; Index</span></div>
+            <span class="market-session-badge badge-live">LIVE IST</span>
+          </div>
+          <div class="card-price-row">
+            <span class="card-price">24,150.50</span>
+            <span class="ticker-delta delta-bullish">&#9650; +0.77%</span>
+          </div>
+        </div>
+
+        <div class="market-card" data-cat="india" onclick="loadSymbolInChart('RELIANCE', '₹1,268.40', '+1.18%', true)">
+          <div class="card-top">
+            <div class="symbol-info"><h4>RELIANCE</h4><span>NSE &middot; Energy</span></div>
+            <span class="market-session-badge badge-live">LIVE IST</span>
+          </div>
+          <div class="card-price-row">
+            <span class="card-price">₹1,268.40</span>
+            <span class="ticker-delta delta-bullish">&#9650; +1.18%</span>
+          </div>
+        </div>
+
+        <div class="market-card" data-cat="us" onclick="loadSymbolInChart('AAPL', '$234.90', '-0.59%', false)">
+          <div class="card-top">
+            <div class="symbol-info"><h4>AAPL</h4><span>NASDAQ &middot; Tech</span></div>
+            <span class="market-session-badge badge-closed">CLOSED</span>
+          </div>
+          <div class="card-price-row">
+            <span class="card-price">$234.90</span>
+            <span class="ticker-delta delta-bearish">&#9660; -0.59%</span>
+          </div>
+        </div>
+
+        <div class="market-card" data-cat="us" onclick="loadSymbolInChart('NVDA', '$142.20', '+2.75%', true)">
+          <div class="card-top">
+            <div class="symbol-info"><h4>NVDA</h4><span>NASDAQ &middot; Semi</span></div>
+            <span class="market-session-badge badge-closed">CLOSED</span>
+          </div>
+          <div class="card-price-row">
+            <span class="card-price">$142.20</span>
+            <span class="ticker-delta delta-bullish">&#9650; +2.75%</span>
+          </div>
+        </div>
+
+        <div class="market-card" data-cat="crypto" onclick="loadSymbolInChart('BTCUSDT', '$97,420.00', '+2.26%', true)">
+          <div class="card-top">
+            <div class="symbol-info"><h4>BTC/USDT</h4><span>BINANCE &middot; Spot</span></div>
+            <span class="market-session-badge badge-live">LIVE 24/7</span>
+          </div>
+          <div class="card-price-row">
+            <span class="card-price">$97,420.00</span>
+            <span class="ticker-delta delta-bullish">&#9650; +2.26%</span>
+          </div>
+        </div>
+
+        <div class="market-card" data-cat="forex" onclick="loadSymbolInChart('EURUSD', '1.05425', '-0.18%', false)">
+          <div class="card-top">
+            <div class="symbol-info"><h4>EUR/USD</h4><span>FX &middot; Currency</span></div>
+            <span class="market-session-badge badge-live">LIVE OTC</span>
+          </div>
+          <div class="card-price-row">
+            <span class="card-price">1.0542<sup>5</sup></span>
+            <span class="ticker-delta delta-bearish">&#9660; -0.18%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final High-Conversion CTA Banner -->
+    <div class="cta-banner">
+      <h2>Step Into the OSTRA Trading Cockpit</h2>
+      <p>Experience ultra-responsive multi-market charting without intrusive ads or restrictive paywalls. Start paper trading for free today.</p>
+      <button class="btn-hero-primary" style="margin: 0 auto;" onclick="switchView('view-chart')">
+        <span>Launch Free Supercharts Workspace</span>
+      </button>
+    </div>
+
+    <!-- Global Marketing Footer -->
+    <footer class="site-footer">
+      <div class="footer-container">
+        <div class="footer-brand">
+          <div class="brand-lockup">
+            <div class="logo-container">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="var(--color-amber)" stroke-width="2"/>
+                <path d="M8 14L11 10.5L13.5 12.5L16.5 8.5" stroke="var(--color-bullish)" stroke-width="2"/>
+              </svg>
+            </div>
+            <span class="brand-title">OSTRA</span>
+          </div>
+          <p>Professional multi-market technical charting, screening, and paper trading for traders across India, the US, and global markets.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Products</h4>
+          <ul>
+            <li><a href="javascript:void(0)" onclick="switchView('view-chart')">Supercharts Terminal</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('view-screener')">Stock Screener</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('view-screener')">Crypto Screener</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('view-tools')">Economic Calendar</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Markets</h4>
+          <ul>
+            <li><a href="javascript:void(0)" onclick="switchView('view-markets')">Indian NSE &amp; BSE</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('view-markets')">US Equities</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('view-markets')">Crypto 24/7</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('view-markets')">Forex &amp; Commodities</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Community &amp; Learn</h4>
+          <ul>
+            <li><a href="javascript:void(0)" onclick="switchView('view-community')">Trading Ideas</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('view-community')">Technical Indicators</a></li>
+            <li><a href="javascript:void(0)" onclick="switchView('view-community')">Chart School</a></li>
+            <li><a href="javascript:void(0)">Paper Trading Guide</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 OSTRA Technologies Ltd. All rights reserved. Demonstration Prototype.</span>
+        <span>Market data is for analytical demonstration purposes only. Not financial advice.</span>
+      </div>
+    </footer>
+  </div>
+
+    <!-- ==========================================================================
+       VIEW 2: DEDICATED FULL-BLEED CHARTING WORKSPACE (TRADINGVIEW REVISION)
+       ========================================================================== -->
+  <div class="view-content" id="view-chart">
+    <div class="workspace-container">
+      
+      <!-- Top Chart Toolbar -->
+      <div class="chart-topbar">
+        <div class="topbar-left">
+          <!-- Active Symbol Selector Pill -->
+          <button class="symbol-search-trigger" onclick="openSearchModal()" title="Symbol Search (Ctrl+K)">
+            <span class="inst-badge-icon" id="topbarSymbolIcon" style="width:18px;height:18px;font-size:9px;">Au</span>
+            <span id="activeChartSymbol" style="font-family:'Rajdhani'; font-weight:700;">XAUUSD</span>
+            <span class="status-pill-green" id="activeChartSession" style="font-size:10px; padding:1px 4px;">● Open</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+
+          <!-- Compare Symbol (+) -->
+          <button class="topbar-icon-btn" onclick="openSearchModal()" title="Compare or Add Symbol (+)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          </button>
+
+          <div class="topbar-divider"></div>
+
+          <!-- Timeframes Strip -->
+          <button class="topbar-btn" onclick="setChartInterval(this, '1m')">1m</button>
+          <button class="topbar-btn" onclick="setChartInterval(this, '5m')">5m</button>
+          <button class="topbar-btn" onclick="setChartInterval(this, '15m')">15m</button>
+          <button class="topbar-btn" onclick="setChartInterval(this, '1h')">1h</button>
+          <button class="topbar-btn" onclick="setChartInterval(this, '4h')">4h</button>
+          <button class="topbar-btn active" onclick="setChartInterval(this, '1D')">D</button>
+          <button class="topbar-btn" onclick="setChartInterval(this, '1W')">W</button>
+
+          <div class="topbar-divider"></div>
+
+          <!-- Chart Style Selector -->
+          <button class="topbar-btn" onclick="cycleChartStyle()" id="topbarChartStyleBtn" title="Chart Style: Candlesticks">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="4" height="8" rx="1"/><path d="M6 4v4M6 16v4M14 6v4M14 14v4"/><rect x="12" y="10" width="4" height="4" rx="1"/><rect x="20" y="5" width="4" height="12" rx="1"/><path d="M22 2v3M22 17v5"/></svg>
+            <span id="chartStyleLabel">Candles</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+
+          <div class="topbar-divider"></div>
+
+          <!-- Indicators & Overlays -->
+          <button class="topbar-btn" onclick="openIndicatorsModal()" title="Indicators, Metrics &amp; Strategies">
+            <span style="font-family:'Rajdhani'; font-weight:700; font-size:15px; color:var(--color-amber);">ƒx</span>
+            <span>Indicators</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+
+          <!-- Alert -->
+          <button class="topbar-btn" onclick="openAlertModal()" title="Create Price Alert (Alt+A)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Alert</span>
+          </button>
+
+          <!-- Bar Replay -->
+          <button class="topbar-btn" onclick="alert('[DEMO] Bar Replay mode: Select a starting candle to simulate market playback.')" title="Bar Replay Simulation">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 19 2 12 11 5 11 19"/><polygon points="22 19 13 12 22 5 22 19"/></svg>
+            <span>Replay</span>
+          </button>
+
+          <div class="topbar-divider"></div>
+
+          <!-- Undo / Redo -->
+          <button class="topbar-icon-btn" onclick="alert('Undo action')" title="Undo (Ctrl+Z)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button class="topbar-icon-btn" onclick="alert('Redo action')" title="Redo (Ctrl+Y)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Layout Selector -->
+          <button class="topbar-btn" onclick="alert('[DEMO] Layout management: Unnamed layout synced to cloud.')" title="Select Chart Layout Grid">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg>
+            <span>Unnamed</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+
+          <!-- Cloud Save -->
+          <button class="topbar-icon-btn" onclick="alert('Layout saved successfully.')" title="Save Layout (Ctrl+S)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          </button>
+
+          <!-- Quick Search -->
+          <button class="topbar-icon-btn" onclick="openSearchModal()" title="Search commands &amp; symbols (Ctrl+K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+
+          <!-- Chart Settings Gear -->
+          <button class="topbar-icon-btn" onclick="alert('[DEMO] Chart Properties: Symbol scales, Canvas appearance, Trading alerts, Session breaks.')" title="Chart Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+
+          <!-- Fullscreen -->
+          <button class="topbar-icon-btn" onclick="toggleWorkspaceFullscreen()" title="Fullscreen mode (F11)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+
+          <!-- Snapshot Camera -->
+          <button class="topbar-icon-btn" onclick="alert('Snapshot URL copied to clipboard.')" title="Take a snapshot (Alt+S)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+
+          <div class="topbar-divider"></div>
+
+          <!-- Trade / Order Ticket Trigger -->
+          <button class="btn-primary" style="padding:4px 12px; font-size:12px; height:28px;" onclick="openOrderModal(activeSymbolData.symbol, activeSymbolData.price)">
+            <span>Trade</span>
+          </button>
+
+          <!-- Paper Cockpit Drawer Toggle -->
+          <button class="topbar-btn" onclick="toggleTradingDrawer()" title="Toggle Bottom Paper Trading Cockpit">
+            <span>Cockpit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Workspace Body Split -->
+      <div class="workspace-body">
+        
+        <!-- ======================================================================
+             LEFT-SIDE VERTICAL DRAWING TOOLBAR (~46px)
+             ====================================================================== -->
+        <div class="drawing-sidebar">
+          
+          <!-- Group 1: Cursor & Selection -->
+          <div class="draw-group">
+            <button class="draw-tool-btn active" title="Crosshair Cursor" onclick="activateDrawTool(this, 'Crosshair')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+            <button class="draw-tool-btn" title="Dot / Arrow Pointer" onclick="activateDrawTool(this, 'Arrow')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+          </div>
+
+          <div class="draw-divider"></div>
+
+          <!-- Group 2: Trend Lines -->
+          <div class="draw-group">
+            <button class="draw-tool-btn" title="Trend Line (Alt+T)" onclick="activateDrawTool(this, 'Trendline')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="4" cy="20" r="2"/><circle cx="20" cy="4" r="2"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+            <button class="draw-tool-btn" title="Horizontal Line (Alt+H)" onclick="activateDrawTool(this, 'Horizontal Line')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+            <button class="draw-tool-btn" title="Ray / Extended Line" onclick="activateDrawTool(this, 'Ray')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="19" r="2"/><line x1="7" y1="17" x2="21" y2="3"/><polyline points="15 3 21 3 21 9"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+          </div>
+
+          <div class="draw-divider"></div>
+
+          <!-- Group 3: Fibonacci & Measurement -->
+          <div class="draw-group">
+            <button class="draw-tool-btn" title="Fibonacci Retracement (Alt+F)" onclick="activateDrawTool(this, 'Fib Retracement')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="5" x2="21" y2="5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="3" y1="19" x2="21" y2="19"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+            <button class="draw-tool-btn" title="Price &amp; Date Range" onclick="activateDrawTool(this, 'Price Range')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2" stroke-dasharray="2 2"/><path d="M12 9v6M9 12h6"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+          </div>
+
+          <div class="draw-divider"></div>
+
+          <!-- Group 4: Geometric & Patterns -->
+          <div class="draw-group">
+            <button class="draw-tool-btn" title="Rectangle / Zone" onclick="activateDrawTool(this, 'Rectangle')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+            <button class="draw-tool-btn" title="Parallel Channel" onclick="activateDrawTool(this, 'Channel')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="8" x2="21" y2="4"/><line x1="3" y1="20" x2="21" y2="16"/><line x1="3" y1="14" x2="21" y2="10" stroke-dasharray="2 2"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+          </div>
+
+          <div class="draw-divider"></div>
+
+          <!-- Group 5: Annotation & Brush -->
+          <div class="draw-group">
+            <button class="draw-tool-btn" title="Brush / Freehand" onclick="activateDrawTool(this, 'Brush')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+            <button class="draw-tool-btn" title="Text Annotation (T)" onclick="activateDrawTool(this, 'Text')">
+              <span style="font-family:'Rajdhani'; font-weight:700; font-size:16px;">T</span>
+              <div class="flyout-indicator"></div>
+            </button>
+          </div>
+
+          <div class="draw-divider"></div>
+
+          <!-- Group 6: Position & Forecasting -->
+          <div class="draw-group">
+            <button class="draw-tool-btn" title="Long Position Risk/Reward" onclick="activateDrawTool(this, 'Long Position')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="7" fill="rgba(34,201,139,0.3)"/><rect x="4" y="11" width="16" height="9" fill="rgba(240,91,104,0.3)"/><line x1="4" y1="11" x2="20" y2="11"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+            <button class="draw-tool-btn" title="Short Position Risk/Reward" onclick="activateDrawTool(this, 'Short Position')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="9" fill="rgba(240,91,104,0.3)"/><rect x="4" y="13" width="16" height="7" fill="rgba(34,201,139,0.3)"/><line x1="4" y1="13" x2="20" y2="13"/></svg>
+              <div class="flyout-indicator"></div>
+            </button>
+          </div>
+
+          <div class="draw-divider"></div>
+
+          <!-- Group 7: Utility Tools -->
+          <div class="draw-group" style="margin-top:auto;">
+            <button class="draw-tool-btn" title="Measure Tool (Shift+Click)" onclick="activateDrawTool(this, 'Measure')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M2 12l5-5M2 12l5 5M22 12l-5-5M22 12l5 5"/></svg>
+            </button>
+            <button class="draw-tool-btn" title="Magnet Mode (Snap to OHLC)" onclick="toggleMagnet(this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v7a6 6 0 0 0 12 0V3M4 3h4M16 3h4"/></svg>
+            </button>
+            <button class="draw-tool-btn" title="Lock All Drawing Tools" onclick="toggleLockDrawings(this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </button>
+            <button class="draw-tool-btn" title="Hide All Drawings" onclick="toggleHideDrawings(this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button class="draw-tool-btn" title="Remove Drawings &amp; Indicators" onclick="clearCanvasDrawings()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- ======================================================================
+             CENTER CHART CANVAS PANE
+             ====================================================================== -->
+        <div class="chart-center-pane" onmousemove="handleChartHover(event)">
+          
+          <!-- Upper-Left Chart Canvas Telemetry Overlay -->
+          <div class="chart-header-overlay">
+            <div class="chart-title-row">
+              <span class="inst-badge-icon" id="chartHeaderBadgeIcon" style="width:16px;height:16px;font-size:9px;">Au</span>
+              <span class="chart-instrument-title" id="chartHeaderFullName">Gold Spot / U.S. Dollar &middot; 1D &middot; OANDA</span>
+              <span class="status-pill-green" id="chartHeaderStatusBadge">● Market open</span>
+              <span class="sub-pill-tag">Indicative data</span>
+              <span class="sub-pill-tag" style="color:var(--color-amber);">Demo feed</span>
+            </div>
+
+            <!-- Dynamic OHLC Readout Line -->
+            <div class="chart-ohlc-line">
+              <div>O <strong id="ohlcO">3,640.200</strong></div>
+              <div>H <strong id="ohlcH">3,665.100</strong></div>
+              <div>L <strong id="ohlcL">3,630.500</strong></div>
+              <div>C <strong id="ohlcC" style="color:var(--color-bullish);">3,652.325</strong></div>
+              <div id="ohlcDelta" style="color:var(--color-bullish); font-weight:700;">+86.025 (+2.41%)</div>
+            </div>
+
+            <!-- One-Click Instant Trade Box -->
+            <div class="chart-quick-trade-bar">
+              <button class="quick-sell-btn" onclick="openOrderModal(activeSymbolData.symbol, activeSymbolData.price, 'SELL')">
+                <span style="font-size:9px; opacity:0.85;">SELL</span>
+                <span id="quickSellPrice">3,652.150</span>
+              </button>
+              <div class="quick-spread-label" id="quickSpreadLabel">35.0</div>
+              <button class="quick-buy-btn" onclick="openOrderModal(activeSymbolData.symbol, activeSymbolData.price, 'BUY')">
+                <span id="quickBuyPrice">3,652.500</span>
+                <span style="font-size:9px; opacity:0.85;">BUY</span>
+              </button>
+            </div>
+
+            <!-- Volume Readout Label -->
+            <div class="chart-vol-ticks-label">
+              <span>Vol &middot; Ticks</span>
+              <strong id="chartVolLabel" style="color:var(--text-primary);">783.28K</strong>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="cursor:pointer;" onclick="toggleVolumeBars()" title="Toggle volume"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+          </div>
+
+          <!-- Floating Favorite Drawing Tools Capsule (From Reference Screenshot) -->
+          <div class="floating-fav-toolbar" id="floatingFavToolbar">
+            <div class="fav-tool-icon" title="Trendline" onclick="activateDrawTool(null, 'Trendline')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="4" cy="20" r="2"/><circle cx="20" cy="4" r="2"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
+            </div>
+            <div class="fav-tool-icon" title="Horizontal Line" onclick="activateDrawTool(null, 'Horizontal Line')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="12" x2="22" y2="12"/></svg>
+            </div>
+            <div class="fav-tool-icon" title="Fib Retracement" onclick="activateDrawTool(null, 'Fib Retracement')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="5" x2="21" y2="5"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="19" x2="21" y2="19"/></svg>
+            </div>
+            <div class="fav-tool-icon" title="Parallel Channel" onclick="activateDrawTool(null, 'Channel')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="8" x2="21" y2="4"/><line x1="3" y1="20" x2="21" y2="16"/></svg>
+            </div>
+            <div class="fav-tool-icon" title="Rectangle" onclick="activateDrawTool(null, 'Rectangle')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+            </div>
+            <div class="fav-tool-icon" title="Brush" onclick="activateDrawTool(null, 'Brush')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </div>
+            <div class="fav-tool-icon" title="Text" onclick="activateDrawTool(null, 'Text')">
+              <span style="font-family:'Rajdhani'; font-weight:700; font-size:14px;">T</span>
+            </div>
+            <div class="fav-tool-icon" style="color:var(--color-bearish);" title="Delete" onclick="clearCanvasDrawings()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+            </div>
+          </div>
+
+          <!-- Main SVG Candlestick & Volume Canvas -->
+          <div class="chart-canvas-wrapper">
+            <svg id="workspaceSvgChart" width="100%" height="100%" viewBox="0 0 1000 500" preserveAspectRatio="none">
+              <!-- Grid Lines -->
+              <line x1="0" y1="80" x2="920" y2="80" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="0" y1="160" x2="920" y2="160" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="0" y1="240" x2="920" y2="240" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="0" y1="320" x2="920" y2="320" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="0" y1="400" x2="920" y2="400" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+              
+              <line x1="150" y1="0" x2="150" y2="470" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="300" y1="0" x2="300" y2="470" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="450" y1="0" x2="450" y2="470" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="600" y1="0" x2="600" y2="470" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="750" y1="0" x2="750" y2="470" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+
+              <!-- Candlestick Group -->
+              <g id="chartCandlesGroup"></g>
+
+              <!-- Lower Volume Histogram Pane -->
+              <g id="chartVolumeGroup"></g>
+
+              <!-- Technical Overlay (Trendline Sample) -->
+              <line id="overlayTrendline" x1="520" y1="210" x2="680" y2="270" stroke="#818CF8" stroke-width="1.5"/>
+
+              <!-- Indicators Overlay (EMA 20 & EMA 50) -->
+              <path id="ema20Line" d="M 40 280 Q 280 250, 520 220 T 880 180" fill="none" stroke="var(--color-amber)" stroke-width="1.8"/>
+              <path id="ema50Line" d="M 40 310 Q 320 290, 580 260 T 880 220" fill="none" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+              <!-- Interactive Crosshair -->
+              <line id="crosshairX" x1="0" y1="220" x2="920" y2="220" stroke="var(--chart-crosshair)" stroke-width="1" stroke-dasharray="2,2" opacity="0.6"/>
+              <line id="crosshairY" x1="450" y1="0" x2="450" y2="470" stroke="var(--chart-crosshair)" stroke-width="1" stroke-dasharray="2,2" opacity="0.6"/>
+
+              <!-- Right Vertical Price Axis -->
+              <line x1="920" y1="0" x2="920" y2="470" stroke="var(--border-hairline)" stroke-width="1"/>
+              
+              <!-- Price Scale Axis Labels Group -->
+              <g id="chartPriceAxisLabels" font-family="Roboto Mono" font-size="10" fill="var(--text-secondary)"></g>
+
+              <!-- Active Price Marker on Axis -->
+              <line id="currentPriceLine" x1="0" y1="220" x2="920" y2="220" stroke="var(--color-bullish)" stroke-width="1" stroke-dasharray="2,2"/>
+              <rect id="axisPriceRect" x="922" y="210" width="76" height="20" fill="var(--color-bullish)" rx="2"/>
+              <text id="axisPriceTag" x="960" y="224" fill="#0B0B0D" font-family="Roboto Mono" font-size="10.5" font-weight="700" text-anchor="middle">3,652.325</text>
+
+              <!-- Bottom Time Scale Axis -->
+              <line x1="0" y1="470" x2="1000" y2="470" stroke="var(--border-hairline)" stroke-width="1"/>
+              <g id="chartTimeAxisLabels" font-family="Roboto Mono" font-size="10" fill="var(--text-muted)">
+                <text x="150" y="488" text-anchor="middle">Jun</text>
+                <text x="300" y="488" text-anchor="middle">Jul</text>
+                <text x="450" y="488" text-anchor="middle">Aug</text>
+                <text x="600" y="488" text-anchor="middle">Wed 16 Sep '26</text>
+                <text x="750" y="488" text-anchor="middle">Oct</text>
+                <text x="880" y="488" text-anchor="middle">Nov</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bottom Chart Timeframe Range Strip -->
+          <div class="chart-bottom-range-bar">
+            <div class="range-pills-list">
+              <span class="range-pill-btn" onclick="setBottomRange(this, '1D')">1D</span>
+              <span class="range-pill-btn" onclick="setBottomRange(this, '5D')">5D</span>
+              <span class="range-pill-btn" onclick="setBottomRange(this, '1M')">1M</span>
+              <span class="range-pill-btn" onclick="setBottomRange(this, '3M')">3M</span>
+              <span class="range-pill-btn" onclick="setBottomRange(this, '6M')">6M</span>
+              <span class="range-pill-btn active" onclick="setBottomRange(this, 'YTD')">YTD</span>
+              <span class="range-pill-btn" onclick="setBottomRange(this, '1Y')">1Y</span>
+              <span class="range-pill-btn" onclick="setBottomRange(this, '5Y')">5Y</span>
+              <span class="range-pill-btn" onclick="setBottomRange(this, 'ALL')">ALL</span>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:12px; font-family:'Roboto Mono'; font-size:10px;">
+              <span>04:08:16 AM UTC+5:30 (IST)</span>
+              <span style="color:var(--color-amber); cursor:pointer;">% log auto</span>
+            </div>
+          </div>
+
+          <!-- Collapsible Bottom Paper Trading Drawer -->
+          <div class="bottom-trading-drawer" id="tradingDrawer" style="height:34px;">
+            <div class="drawer-header">
+              <div class="drawer-tabs">
+                <span class="drawer-tab active" onclick="switchDrawerTab(this, 'positions')">Positions (2)</span>
+                <span class="drawer-tab" onclick="switchDrawerTab(this, 'orders')">Working Orders (1)</span>
+                <span class="drawer-tab" onclick="switchDrawerTab(this, 'history')">Trade History</span>
+              </div>
+              <div class="kpi-equity-strip">
+                <div class="kpi-item"><span>Equity:</span> <strong>$102,450.00</strong></div>
+                <div class="kpi-item"><span>Unrealized P&amp;L:</span> <strong style="color:var(--color-bullish);">+$2,450.00 (+2.45%)</strong></div>
+                <div class="kpi-item"><span>Available Margin:</span> <strong>$91,200.00</strong></div>
+                <button class="tool-btn" style="padding:2px 6px;" onclick="toggleTradingDrawer()">&#10005;</button>
+              </div>
+            </div>
+
+            <div class="positions-table-box">
+              <table class="dense-table" id="positionsTable">
+                <thead>
+                  <tr>
+                    <th>Symbol</th>
+                    <th>Side</th>
+                    <th>Qty / Lots</th>
+                    <th>Entry Price</th>
+                    <th>Current Price</th>
+                    <th>P&amp;L ($)</th>
+                    <th>P&amp;L (%)</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="positionsTableBody">
+                  <tr>
+                    <td><strong>XAUUSD</strong></td>
+                    <td><span class="rating-badge rating-buy">BUY</span></td>
+                    <td>10 oz</td>
+                    <td>3,566.30</td>
+                    <td>3,652.325</td>
+                    <td style="color:var(--color-bullish);">+$860.25</td>
+                    <td style="color:var(--color-bullish);">+2.41%</td>
+                    <td><button class="tool-btn" style="padding:2px 8px; color:var(--color-bearish);" onclick="closePosition(this)">Close</button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>BTCUSD</strong></td>
+                    <td><span class="rating-badge rating-buy">BUY</span></td>
+                    <td>0.50</td>
+                    <td>59,315.00</td>
+                    <td>59,321.43</td>
+                    <td style="color:var(--color-bullish);">+$3.22</td>
+                    <td style="color:var(--color-bullish);">+0.01%</td>
+                    <td><button class="tool-btn" style="padding:2px 8px; color:var(--color-bearish);" onclick="closePosition(this)">Close</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ======================================================================
+             RIGHT SIDE: ANALYTICAL PANEL (~320px) WITH WATCHLIST + DETAILS
+             ====================================================================== -->
+        <div class="right-analytical-panel" id="rightAnalyticalPanel">
+          
+          <!-- A. Watchlist Pane (Top) -->
+          <div class="watchlist-pane">
+            <div class="watchlist-header">
+              <div class="wl-title-dropdown">
+                <span>Watchlist</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+              <div class="wl-header-actions">
+                <button class="topbar-icon-btn" style="width:24px;height:24px;" onclick="openSearchModal()" title="Add symbol to list">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <button class="topbar-icon-btn" style="width:24px;height:24px;" onclick="alert('Full screen watchlist')" title="Maximize Watchlist">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                </button>
+                <button class="topbar-icon-btn" style="width:24px;height:24px;" onclick="alert('Watchlist options')" title="More settings">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Table Column Headers -->
+            <div class="wl-table-header">
+              <span>Symbol</span>
+              <span style="text-align:right;">Last</span>
+              <span style="text-align:right;">Chg</span>
+              <span style="text-align:right;">Chg%</span>
+            </div>
+
+            <!-- Scrollable Symbol List (Multi-Market) -->
+            <div class="wl-scrollable-list" id="watchlistScrollContainer">
+              <!-- XAUUSD (Selected Default) -->
+              <div class="wl-table-row selected" id="wl-row-XAUUSD" onclick="selectInstrument('XAUUSD')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#F59E0B; color:#0B0B0D;">Au</span>
+                  <span>XAUUSD</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">3,652.32<sup>5</sup></div>
+                <div style="text-align:right; color:var(--color-bullish);">86.025</div>
+                <div style="text-align:right; color:var(--color-bullish); font-weight:600;">2.41%</div>
+              </div>
+
+              <!-- BTCUSD -->
+              <div class="wl-table-row" id="wl-row-BTCUSD" onclick="selectInstrument('BTCUSD')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#F7931A; color:#FFFFFF;">₿</span>
+                  <span>BTCUSD</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">59,321.43</div>
+                <div style="text-align:right; color:var(--color-bullish);">6.36</div>
+                <div style="text-align:right; color:var(--color-bullish); font-weight:600;">0.01%</div>
+              </div>
+
+              <!-- ETHUSD -->
+              <div class="wl-table-row" id="wl-row-ETHUSD" onclick="selectInstrument('ETHUSD')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#627EEA; color:#FFFFFF;">Ξ</span>
+                  <span>ETHUSD</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">1,635.45</div>
+                <div style="text-align:right; color:var(--color-bearish);">-27.55</div>
+                <div style="text-align:right; color:var(--color-bearish); font-weight:600;">-1.66%</div>
+              </div>
+
+              <!-- SOLUSD -->
+              <div class="wl-table-row" id="wl-row-SOLUSD" onclick="selectInstrument('SOLUSD')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#14F195; color:#0B0B0D;">S</span>
+                  <span>SOLUSD</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">70.293</div>
+                <div style="text-align:right; color:var(--color-bearish);">-0.169</div>
+                <div style="text-align:right; color:var(--color-bearish); font-weight:600;">-0.24%</div>
+              </div>
+
+              <!-- NIFTY 50 (Indian Equities) -->
+              <div class="wl-table-row" id="wl-row-NIFTY50" onclick="selectInstrument('NIFTY 50')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#2563EB; color:#FFFFFF;">₹</span>
+                  <span>NIFTY 50</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">24,150.50</div>
+                <div style="text-align:right; color:var(--color-bullish);">184.20</div>
+                <div style="text-align:right; color:var(--color-bullish); font-weight:600;">0.77%</div>
+              </div>
+
+              <!-- BANKNIFTY -->
+              <div class="wl-table-row" id="wl-row-BANKNIFTY" onclick="selectInstrument('BANKNIFTY')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#0284C7; color:#FFFFFF;">B</span>
+                  <span>BANKNIFTY</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">51,840.90</div>
+                <div style="text-align:right; color:var(--color-bearish);">-494.40</div>
+                <div style="text-align:right; color:var(--color-bearish); font-weight:600;">-0.78%</div>
+              </div>
+
+              <!-- RELIANCE -->
+              <div class="wl-table-row" id="wl-row-RELIANCE" onclick="selectInstrument('RELIANCE')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#059669; color:#FFFFFF;">R</span>
+                  <span>RELIANCE</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">₹1,268.40</div>
+                <div style="text-align:right; color:var(--color-bullish);">14.80</div>
+                <div style="text-align:right; color:var(--color-bullish); font-weight:600;">1.18%</div>
+              </div>
+
+              <!-- AAPL (US Equities) -->
+              <div class="wl-table-row" id="wl-row-AAPL" onclick="selectInstrument('AAPL')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#71717A; color:#FFFFFF;"></span>
+                  <span>AAPL</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">234.90</div>
+                <div style="text-align:right; color:var(--color-bearish);">-1.40</div>
+                <div style="text-align:right; color:var(--color-bearish); font-weight:600;">-0.59%</div>
+              </div>
+
+              <!-- NVDA -->
+              <div class="wl-table-row" id="wl-row-NVDA" onclick="selectInstrument('NVDA')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#16A34A; color:#FFFFFF;">N</span>
+                  <span>NVDA</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">142.20</div>
+                <div style="text-align:right; color:var(--color-bullish);">3.80</div>
+                <div style="text-align:right; color:var(--color-bullish); font-weight:600;">2.75%</div>
+              </div>
+
+              <!-- EURUSD (Forex) -->
+              <div class="wl-table-row" id="wl-row-EURUSD" onclick="selectInstrument('EURUSD')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#3B82F6; color:#FFFFFF;">€</span>
+                  <span>EURUSD</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">1.0542<sup>5</sup></div>
+                <div style="text-align:right; color:var(--color-bearish);">-0.00185</div>
+                <div style="text-align:right; color:var(--color-bearish); font-weight:600;">-0.18%</div>
+              </div>
+
+              <!-- CRUDE OIL -->
+              <div class="wl-table-row" id="wl-row-CRUDEOIL" onclick="selectInstrument('CRUDEOIL')">
+                <div class="wl-sym-cell">
+                  <span class="wl-sym-icon" style="background:#D97706; color:#FFFFFF;">🛢</span>
+                  <span>CRUDEOIL</span>
+                </div>
+                <div style="text-align:right; font-weight:600;">68.90</div>
+                <div style="text-align:right; color:var(--color-bearish);">-0.65</div>
+                <div style="text-align:right; color:var(--color-bearish); font-weight:600;">-0.93%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================================================================
+               B. CRITICAL: SELECTED INSTRUMENT DETAILS PANEL (DYNAMIC)
+               ================================================================== -->
+          <div class="instrument-details-pane" id="instDetailsPane">
+            
+            <!-- Header Row: Icon + Symbol + Actions -->
+            <div class="inst-header-row">
+              <div class="inst-brand-left">
+                <div class="inst-badge-icon" id="instDetailIcon">Au</div>
+                <div class="inst-symbol-name" id="instDetailSymbol">XAUUSD</div>
+              </div>
+              <div class="inst-actions-right">
+                <button class="topbar-icon-btn" style="width:22px;height:22px;" title="Compare"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg></button>
+                <button class="topbar-icon-btn" style="width:22px;height:22px;" title="Set Alert"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></button>
+                <button class="topbar-icon-btn" style="width:22px;height:22px;" title="Pop out"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg></button>
+                <button class="topbar-icon-btn" style="width:22px;height:22px;" title="More"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+              </div>
+            </div>
+
+            <!-- Full Instrument Name & Provider -->
+            <div>
+              <div class="inst-full-name" id="instDetailFullName">
+                <span>Gold Spot / U.S. Dollar</span>
+                <span style="color:var(--text-muted);">&middot;</span>
+                <span id="instDetailProvider">OANDA</span>
+              </div>
+              <div class="inst-category-type" id="instDetailCategory">Commodity &middot; Cfd</div>
+            </div>
+
+            <!-- Hero Price & Delta -->
+            <div class="inst-hero-price-box">
+              <div class="inst-big-price">
+                <span id="instDetailPrice">3,652.325</span>
+                <span class="inst-price-currency" id="instDetailCurrency">USD</span>
+              </div>
+              <div class="inst-delta-line" id="instDetailDelta" style="color:var(--color-bullish);">
+                <span id="instDetailDeltaAbs">+86.025</span>
+                <span id="instDetailDeltaPct">+2.41%</span>
+              </div>
+              <div class="inst-status-label" id="instDetailStatus">
+                <span>&bull;</span>
+                <span id="instDetailStatusText">Market open</span>
+              </div>
+            </div>
+
+            <!-- Volume Statistics Block with Ratio Bar -->
+            <div class="inst-vol-block">
+              <div class="vol-data-row">
+                <div class="vol-col">
+                  <span>Volume</span>
+                  <strong id="instDetailVol">783.28K</strong>
+                </div>
+                <div class="vol-col" style="text-align:right;">
+                  <span>Avg. volume (30D)</span>
+                  <strong id="instDetailAvgVol">782.09K</strong>
+                </div>
+              </div>
+              <div class="vol-ratio-bar-bg" title="Current volume vs 30D average">
+                <div class="vol-ratio-fill" id="instDetailVolRatio" style="width:78%;"></div>
+              </div>
+            </div>
+
+            <!-- Related Instrument News Card -->
+            <div class="inst-news-card">
+              <div class="news-meta-row">
+                <span style="font-weight:600; text-transform:uppercase;">News</span>
+                <span id="instDetailNewsTime">12 hours ago</span>
+              </div>
+              <div class="news-headline-text" id="instDetailNewsHeadline">
+                "Gold, Bonds, Toothpaste-Everything Is an AI Trade Now-Streetwise - WSJ"
+              </div>
+              <a href="javascript:void(0)" class="news-more-link" onclick="alert('Viewing expanded news and corporate events for ' + activeSymbolData.symbol)">More events &gt;</a>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ======================================================================
+             FAR-RIGHT VERTICAL ICON RAIL (~44px)
+             ====================================================================== -->
+        <div class="far-right-rail">
+          <!-- Watchlist & Details Rail Toggle -->
+          <div class="rail-btn active" id="railBtnWatchlist" onclick="toggleRightPanel('watchlist')" title="Watchlist and details">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          </div>
+
+          <!-- Alerts -->
+          <div class="rail-btn" onclick="openAlertModal()" title="Alerts log &amp; manager">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+
+          <!-- Object Tree / Layers -->
+          <div class="rail-btn" onclick="alert('[DEMO] Object tree: 1 Candlestick series, 2 Moving Averages (EMA 20, EMA 50), 1 Volume pane.')" title="Object tree and data window">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </div>
+
+          <!-- Hotlists / News -->
+          <div class="rail-btn" onclick="alert('[DEMO] Market News &amp; Hotlists: Top movers across Indian, US and Global markets.')" title="Hotlists &amp; News Flow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+          </div>
+
+          <!-- Economic Calendar -->
+          <div class="rail-btn" onclick="alert('[DEMO] Economic Calendar: Today High-Impact Events: US Core PCE, RBI Policy Rate Decision.')" title="Calendars">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+
+          <!-- Community Ideas -->
+          <div class="rail-btn" onclick="alert('[DEMO] Community Trading Ideas: 42 new setups published on ' + activeSymbolData.symbol)" title="Community Trading Ideas">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          </div>
+
+          <!-- Community Chats -->
+          <div class="rail-btn" onclick="alert('[DEMO] Public Community Chat: Active discussion channel for ' + activeSymbolData.symbol)" title="Public Chats">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+
+          <!-- Notifications -->
+          <div class="rail-btn" onclick="alert('[DEMO] Notifications: Zero unread system notifications.')" title="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+
+          <div style="flex:1;"></div>
+
+          <!-- Help / Support -->
+          <div class="rail-btn" onclick="alert('OSTRA Help Center &amp; Keyboard Shortcuts: Press ? for shortcuts.')" title="Help Center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       VIEW 3: MARKETS OVERVIEW HUB (/markets/)
+       ========================================================================== -->
+  <div class="view-content" id="view-markets">
+    <div class="markets-view-container">
+      <div class="markets-hero">
+        <div class="section-tag">GLOBAL CROSS-ASSET DISCOVERY</div>
+        <h1 class="section-title">Markets Overview</h1>
+        <p class="section-desc">Real-time valuation, sector momentum, and market breadth across Indian Equities, US Tech, 24/7 Crypto, and Forex pairs.</p>
+      </div>
+
+      <!-- Market Movers Triad -->
+      <div class="movers-grid">
+        <div class="mover-card">
+          <h3><span>Top Gainers</span> <span style="color:var(--color-bullish); font-size:12px;">NSE/BSE</span></h3>
+          <div class="watchlist-row" onclick="loadSymbolInChart('ZOMATO', '₹284.50', '+6.40%', true)">
+            <div class="wl-left"><span class="wl-ticker">ZOMATO</span><span class="wl-sub">Tech Services</span></div>
+            <div class="wl-right"><div class="wl-price">₹284.50</div><div class="wl-change delta-bullish">+6.40%</div></div>
+          </div>
+          <div class="watchlist-row" onclick="loadSymbolInChart('TATASTEEL', '₹158.20', '+4.15%', true)">
+            <div class="wl-left"><span class="wl-ticker">TATASTEEL</span><span class="wl-sub">Metals</span></div>
+            <div class="wl-right"><div class="wl-price">₹158.20</div><div class="wl-change delta-bullish">+4.15%</div></div>
+          </div>
+          <div class="watchlist-row" onclick="loadSymbolInChart('HDFCBANK', '₹1,745.00', '+2.80%', true)">
+            <div class="wl-left"><span class="wl-ticker">HDFCBANK</span><span class="wl-sub">Banking</span></div>
+            <div class="wl-right"><div class="wl-price">₹1,745.00</div><div class="wl-change delta-bullish">+2.80%</div></div>
+          </div>
+        </div>
+
+        <div class="mover-card">
+          <h3><span>Top Losers</span> <span style="color:var(--color-bearish); font-size:12px;">US Equities</span></h3>
+          <div class="watchlist-row" onclick="loadSymbolInChart('INTC', '$24.80', '-4.80%', false)">
+            <div class="wl-left"><span class="wl-ticker">INTC</span><span class="wl-sub">Intel Corp</span></div>
+            <div class="wl-right"><div class="wl-price">$24.80</div><div class="wl-change delta-bearish">-4.80%</div></div>
+          </div>
+          <div class="watchlist-row" onclick="loadSymbolInChart('TSLA', '$345.10', '-3.20%', false)">
+            <div class="wl-left"><span class="wl-ticker">TSLA</span><span class="wl-sub">Tesla Inc</span></div>
+            <div class="wl-right"><div class="wl-price">$345.10</div><div class="wl-change delta-bearish">-3.20%</div></div>
+          </div>
+          <div class="watchlist-row" onclick="loadSymbolInChart('AMD', '$138.40', '-2.60%', false)">
+            <div class="wl-left"><span class="wl-ticker">AMD</span><span class="wl-sub">Semiconductors</span></div>
+            <div class="wl-right"><div class="wl-price">$138.40</div><div class="wl-change delta-bearish">-2.60%</div></div>
+          </div>
+        </div>
+
+        <div class="mover-card">
+          <h3><span>24h Crypto Volume</span> <span style="color:var(--color-amber); font-size:12px;">Spot</span></h3>
+          <div class="watchlist-row" onclick="loadSymbolInChart('BTCUSDT', '$97,420.00', '+2.26%', true)">
+            <div class="wl-left"><span class="wl-ticker">BTC/USDT</span><span class="wl-sub">Vol $42.8B</span></div>
+            <div class="wl-right"><div class="wl-price">$97,420.00</div><div class="wl-change delta-bullish">+2.26%</div></div>
+          </div>
+          <div class="watchlist-row" onclick="loadSymbolInChart('ETHUSDT', '$3,680.00', '+3.85%', true)">
+            <div class="wl-left"><span class="wl-ticker">ETH/USDT</span><span class="wl-sub">Vol $18.4B</span></div>
+            <div class="wl-right"><div class="wl-price">$3,680.00</div><div class="wl-change delta-bullish">+3.85%</div></div>
+          </div>
+          <div class="watchlist-row" onclick="loadSymbolInChart('SOLUSDT', '$245.80', '+7.12%', true)">
+            <div class="wl-left"><span class="wl-ticker">SOL/USDT</span><span class="wl-sub">Vol $8.9B</span></div>
+            <div class="wl-right"><div class="wl-price">$245.80</div><div class="wl-change delta-bullish">+7.12%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       VIEW 4: SCREENER PREVIEW (/screener/)
+       ========================================================================== -->
+  <div class="view-content" id="view-screener">
+    <div class="screener-container">
+      <div class="section-tag">AUTOMATED TECHNICAL DISCOVERY</div>
+      <h1 class="section-title">Multi-Market Screener</h1>
+      <p class="section-desc" style="margin-bottom:24px;">Filter instruments by technical indicators, moving average breakouts, RSI momentum, and valuation ratios.</p>
+
+      <div class="screener-filter-bar">
+        <div class="filter-pills">
+          <button class="filter-chip active" onclick="applyScreenerFilter(this, 'all')">All Symbols</button>
+          <button class="filter-chip" onclick="applyScreenerFilter(this, 'gainers')">Top Gainers</button>
+          <button class="filter-chip" onclick="applyScreenerFilter(this, 'oversold')">RSI Oversold (&lt;30)</button>
+          <button class="filter-chip" onclick="applyScreenerFilter(this, 'breakout')">52W Breakouts</button>
+          <button class="filter-chip" onclick="applyScreenerFilter(this, 'highvol')">Volume Surges</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="text" placeholder="Search filtered symbols..." class="form-input" style="width:200px; padding:6px 10px;" oninput="filterScreenerTable(this.value)">
+        </div>
+      </div>
+
+      <div class="screener-table-box">
+        <table class="screener-table" id="screenerTable">
+          <thead>
+            <tr>
+              <th>Symbol &amp; Venue</th>
+              <th>Last Price</th>
+              <th>Change (%)</th>
+              <th>24h Volume</th>
+              <th>Market Cap</th>
+              <th>Technical Rating</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="screenerTbody">
+            <tr data-type="gainers breakout">
+              <td><strong>NIFTY 50</strong> <span class="ticker-venue">NSE</span></td>
+              <td class="font-mono">24,150.50</td>
+              <td class="font-mono delta-bullish">+0.77%</td>
+              <td class="font-mono">18.4M</td>
+              <td class="font-mono">₹210T</td>
+              <td><span class="rating-badge rating-strong-buy">STRONG BUY</span></td>
+              <td><button class="tool-btn" style="color:var(--color-amber);" onclick="loadSymbolInChart('NIFTY 50', '24,150.50', '+0.77%', true)">Open Chart</button></td>
+            </tr>
+            <tr data-type="gainers highvol">
+              <td><strong>NVDA</strong> <span class="ticker-venue">NASDAQ</span></td>
+              <td class="font-mono">$142.20</td>
+              <td class="font-mono delta-bullish">+2.75%</td>
+              <td class="font-mono">42.8M</td>
+              <td class="font-mono">$3.48T</td>
+              <td><span class="rating-badge rating-strong-buy">STRONG BUY</span></td>
+              <td><button class="tool-btn" style="color:var(--color-amber);" onclick="loadSymbolInChart('NVDA', '$142.20', '+2.75%', true)">Open Chart</button></td>
+            </tr>
+            <tr data-type="gainers highvol">
+              <td><strong>BTC/USDT</strong> <span class="ticker-venue">CRYPTO</span></td>
+              <td class="font-mono">$97,420.00</td>
+              <td class="font-mono delta-bullish">+2.26%</td>
+              <td class="font-mono">$42.8B</td>
+              <td class="font-mono">$1.92T</td>
+              <td><span class="rating-badge rating-strong-buy">STRONG BUY</span></td>
+              <td><button class="tool-btn" style="color:var(--color-amber);" onclick="loadSymbolInChart('BTCUSDT', '$97,420.00', '+2.26%', true)">Open Chart</button></td>
+            </tr>
+            <tr data-type="oversold">
+              <td><strong>INTC</strong> <span class="ticker-venue">NASDAQ</span></td>
+              <td class="font-mono">$24.80</td>
+              <td class="font-mono delta-bearish">-4.80%</td>
+              <td class="font-mono">28.1M</td>
+              <td class="font-mono">$106B</td>
+              <td><span class="rating-badge" style="background:var(--color-bearish-bg); color:var(--color-bearish);">SELL</span></td>
+              <td><button class="tool-btn" style="color:var(--color-amber);" onclick="loadSymbolInChart('INTC', '$24.80', '-4.80%', false)">Open Chart</button></td>
+            </tr>
+            <tr data-type="breakout">
+              <td><strong>RELIANCE</strong> <span class="ticker-venue">NSE</span></td>
+              <td class="font-mono">₹1,268.40</td>
+              <td class="font-mono delta-bullish">+1.18%</td>
+              <td class="font-mono">6.4M</td>
+              <td class="font-mono">₹17.2T</td>
+              <td><span class="rating-badge rating-buy">BUY</span></td>
+              <td><button class="tool-btn" style="color:var(--color-amber);" onclick="loadSymbolInChart('RELIANCE', '₹1,268.40', '+1.18%', true)">Open Chart</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       VIEW 5: TOOLS & PRODUCTS HUB (/tools/)
+       ========================================================================== -->
+  <div class="view-content" id="view-tools">
+    <div class="section-container">
+      <div class="section-header">
+        <div class="section-tag">ANALYTICAL SUITE</div>
+        <h1 class="section-title">OSTRA Products &amp; Tools</h1>
+        <p class="section-desc">Institutional-grade charting, screening, and paper execution tools built for active retail and professional traders.</p>
+      </div>
+
+      <div class="tools-grid">
+        <div class="tool-hub-card">
+          <div>
+            <div class="tool-card-icon">&#x2131;</div>
+            <h3>Supercharts Terminal</h3>
+            <p style="color:var(--text-secondary); margin:12px 0 20px;">Full-bleed `100vh` trading terminal with 100+ indicators, synchronized multi-chart layouts, and custom timeframe modeling.</p>
+          </div>
+          <button class="btn-primary" onclick="switchView('view-chart')">Open Terminal</button>
+        </div>
+
+        <div class="tool-hub-card">
+          <div>
+            <div class="tool-card-icon">&#9776;</div>
+            <h3>Cross-Market Screener</h3>
+            <p style="color:var(--text-secondary); margin:12px 0 20px;">Scan equities, crypto, and currency pairs with multi-condition technical filters, volume surges, and RSI divergence alerts.</p>
+          </div>
+          <button class="btn-hero-secondary" onclick="switchView('view-screener')">Launch Screener</button>
+        </div>
+
+        <div class="tool-hub-card">
+          <div>
+            <div class="tool-card-icon">&#128188;</div>
+            <h3>Simulated Paper Engine</h3>
+            <p style="color:var(--text-secondary); margin:12px 0 20px;">Zero-risk trading sandbox with $100,000 in virtual capital, realistic spread simulation, and position analytics.</p>
+          </div>
+          <button class="btn-hero-secondary" onclick="openOrderModal('NIFTY 50', 24150.50)">Open Paper Ticket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       VIEW 6: COMMUNITY & LEARNING (/community/)
+       ========================================================================== -->
+  <div class="view-content" id="view-community">
+    <div class="section-container">
+      <div class="section-header">
+        <div class="section-tag">SOCIAL TRADING INTELLIGENCE</div>
+        <h1 class="section-title">Community Setups &amp; Academy</h1>
+        <p class="section-desc">Learn technical analysis concepts and explore chart setups published by seasoned market participants.</p>
+      </div>
+
+      <div class="community-grid">
+        <div class="idea-card">
+          <div class="idea-chart-thumb">
+            <span class="direction-badge dir-long">&#9650; LONG</span>
+            <svg width="100%" height="100%" viewBox="0 0 300 180" preserveAspectRatio="none">
+              <path d="M 20 140 Q 120 120, 200 60 T 280 40" fill="none" stroke="var(--color-bullish)" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="idea-content">
+            <div class="idea-meta"><span>NIFTY 50 &middot; 1D</span><span>By @RohanQuant</span></div>
+            <h4 class="idea-title">Nifty Cup &amp; Handle Breakout with Volume Confirmation</h4>
+            <p style="color:var(--text-secondary); font-size:13px;">Clear consolidation pattern above the 24,000 psychological level. Target 24,500 with invalidation below 23,800.</p>
+          </div>
+        </div>
+
+        <div class="idea-card">
+          <div class="idea-chart-thumb">
+            <span class="direction-badge dir-long">&#9650; LONG</span>
+            <svg width="100%" height="100%" viewBox="0 0 300 180" preserveAspectRatio="none">
+              <path d="M 20 150 Q 140 100, 220 50 T 280 30" fill="none" stroke="var(--color-bullish)" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="idea-content">
+            <div class="idea-meta"><span>BTC/USDT &middot; 4h</span><span>By @CryptoSatoshi</span></div>
+            <h4 class="idea-title">Bitcoin Ascending Channel Extension Towards $100K</h4>
+            <p style="color:var(--text-secondary); font-size:13px;">Holding above previous all-time high resistance turned support. Bullish RSI divergence on 4h timeframe.</p>
+          </div>
+        </div>
+
+        <div class="idea-card">
+          <div class="idea-chart-thumb">
+            <span class="direction-badge dir-short">&#9660; SHORT</span>
+            <svg width="100%" height="100%" viewBox="0 0 300 180" preserveAspectRatio="none">
+              <path d="M 20 40 Q 120 70, 200 130 T 280 150" fill="none" stroke="var(--color-bearish)" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="idea-content">
+            <div class="idea-meta"><span>EUR/USD &middot; 1D</span><span>By @ForexMacro</span></div>
+            <h4 class="idea-title">Euro Breakdown Ahead of Central Bank Rate Cut</h4>
+            <p style="color:var(--text-secondary); font-size:13px;">Rejection at the 1.0600 zone with Dollar Index strength. Eyeing parity retest.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       INTERACTIVE MODAL 1: GLOBAL SYMBOL SEARCH (CTRL+K)
+       ========================================================================== -->
+  <div class="modal-overlay" id="searchModal" onclick="closeModalOnBackdrop(event, 'searchModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px; width:100%;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="symbolSearchInput" placeholder="Search symbol across NSE, BSE, US, Crypto..." class="form-input" style="border:none; padding:4px 8px; font-size:14px;" oninput="searchSymbols(this.value)">
+        </div>
+        <button class="close-btn" onclick="closeSearchModal()">&#10005;</button>
+      </div>
+      <div class="modal-body" id="searchResultsList" style="padding:10px;">
+        <div class="watchlist-row" onclick="selectSearchedSymbol('NIFTY 50', '24,150.50', '+0.77%', 'NSE', true)">
+          <div class="wl-left"><span class="wl-ticker">NIFTY 50</span><span class="wl-sub">National Stock Exchange &middot; Index</span></div>
+          <div class="wl-right"><div class="wl-price">24,150.50</div><span class="market-session-badge badge-live">LIVE IST</span></div>
+        </div>
+        <div class="watchlist-row" onclick="selectSearchedSymbol('RELIANCE', '₹1,268.40', '+1.18%', 'NSE', true)">
+          <div class="wl-left"><span class="wl-ticker">RELIANCE</span><span class="wl-sub">Reliance Industries &middot; Equities</span></div>
+          <div class="wl-right"><div class="wl-price">₹1,268.40</div><span class="market-session-badge badge-live">LIVE IST</span></div>
+        </div>
+        <div class="watchlist-row" onclick="selectSearchedSymbol('AAPL', '$234.90', '-0.59%', 'NASDAQ', false)">
+          <div class="wl-left"><span class="wl-ticker">AAPL</span><span class="wl-sub">Apple Inc &middot; US Equities</span></div>
+          <div class="wl-right"><div class="wl-price">$234.90</div><span class="market-session-badge badge-closed">CLOSED</span></div>
+        </div>
+        <div class="watchlist-row" onclick="selectSearchedSymbol('NVDA', '$142.20', '+2.75%', 'NASDAQ', true)">
+          <div class="wl-left"><span class="wl-ticker">NVDA</span><span class="wl-sub">NVIDIA Corp &middot; Semiconductors</span></div>
+          <div class="wl-right"><div class="wl-price">$142.20</div><span class="market-session-badge badge-closed">CLOSED</span></div>
+        </div>
+        <div class="watchlist-row" onclick="selectSearchedSymbol('BTCUSDT', '$97,420.00', '+2.26%', 'BINANCE', true)">
+          <div class="wl-left"><span class="wl-ticker">BTC/USDT</span><span class="wl-sub">Bitcoin / Tether &middot; Crypto 24/7</span></div>
+          <div class="wl-right"><div class="wl-price">$97,420.00</div><span class="market-session-badge badge-live">LIVE 24/7</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       INTERACTIVE MODAL 2: ORDER TICKET / PAPER TRADING
+       ========================================================================== -->
+  <div class="modal-overlay" id="orderModal" onclick="closeModalOnBackdrop(event, 'orderModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="orderModalTitle">Paper Order &middot; NIFTY 50</h3>
+        <button class="close-btn" onclick="closeOrderModal()">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="order-type-tabs">
+          <button class="order-tab active-buy" id="orderBuyTab" onclick="setOrderSide('BUY')">BUY / LONG</button>
+          <button class="order-tab" id="orderSellTab" onclick="setOrderSide('SELL')">SELL / SHORT</button>
+        </div>
+
+        <div class="form-group">
+          <label>Order Type</label>
+          <select class="form-input">
+            <option>Market Order (Instant Fill)</option>
+            <option>Limit Order</option>
+            <option>Stop Loss Order</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Quantity / Lots</label>
+          <input type="number" id="orderQtyInput" class="form-input" value="50" min="1" oninput="calculateOrderMargin()">
+        </div>
+
+        <div class="form-group">
+          <label>Simulated Price</label>
+          <input type="text" id="orderPriceInput" class="form-input" value="24,150.50" readonly>
+        </div>
+
+        <div style="background:var(--bg-root); border:1px solid var(--border-hairline); border-radius:6px; padding:12px; margin-bottom:18px; font-family:'Roboto Mono'; font-size:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="color:var(--text-muted);">Estimated Margin:</span>
+            <strong id="orderMarginEstimate">$12,075.00</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-muted);">Simulated Fee:</span>
+            <span>$0.00 (Zero-Risk Demo)</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:14px;" onclick="submitSimulatedOrder()">
+          Place Simulated Paper Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       INTERACTIVE MODAL 3: TECHNICAL INDICATORS SELECTOR (fx)
+       ========================================================================== -->
+  <div class="modal-overlay" id="indicatorsModal" onclick="closeModalOnBackdrop(event, 'indicatorsModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Technical Indicators &amp; Overlays</h3>
+        <button class="close-btn" onclick="closeIndicatorsModal()">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="watchlist-row" onclick="toggleIndicator('EMA 20')">
+          <div class="wl-left">
+            <span class="wl-ticker">Exponential Moving Average (EMA 20)</span>
+            <span class="wl-sub">Trend filter overlay &middot; Built-in</span>
+          </div>
+          <span class="rating-badge rating-buy" id="status-ema20">ACTIVE</span>
+        </div>
+        <div class="watchlist-row" onclick="toggleIndicator('EMA 50')">
+          <div class="wl-left">
+            <span class="wl-ticker">Exponential Moving Average (EMA 50)</span>
+            <span class="wl-sub">Intermediate trend filter &middot; Built-in</span>
+          </div>
+          <span class="rating-badge rating-buy" id="status-ema50">ACTIVE</span>
+        </div>
+        <div class="watchlist-row" onclick="toggleIndicator('RSI')">
+          <div class="wl-left">
+            <span class="wl-ticker">Relative Strength Index (RSI 14)</span>
+            <span class="wl-sub">Momentum oscillator pane</span>
+          </div>
+          <span class="rating-badge rating-neutral" id="status-rsi">INACTIVE</span>
+        </div>
+        <div class="watchlist-row" onclick="toggleIndicator('MACD')">
+          <div class="wl-left">
+            <span class="wl-ticker">MACD (12, 26, 9)</span>
+            <span class="wl-sub">Trend convergence oscillator</span>
+          </div>
+          <span class="rating-badge rating-neutral" id="status-macd">INACTIVE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       14. JAVASCRIPT LOGIC & STATE ENGINE
+       ========================================================================== -->
+    <script>
+    // ==========================================================================
+    // 1. COMPREHENSIVE INSTRUMENTS DATA DICTIONARY (MULTI-MARKET)
+    // ==========================================================================
+    const instrumentsData = {
+      'XAUUSD': {
+        symbol: 'XAUUSD',
+        rowId: 'XAUUSD',
+        icon: 'Au',
+        iconBg: '#F59E0B',
+        iconColor: '#0B0B0D',
+        name: 'Gold Spot / U.S. Dollar',
+        provider: 'OANDA',
+        category: 'Commodity',
+        type: 'CFD',
+        price: '3,652.325',
+        currency: 'USD',
+        deltaAbs: '+86.025',
+        deltaPct: '+2.41%',
+        isBullish: true,
+        statusText: 'Market open',
+        isOpen: true,
+        vol: '783.28K',
+        avgVol: '782.09K',
+        volRatio: '78%',
+        decimals: 3,
+        spread: '35.0',
+        bid: '3,652.150',
+        ask: '3,652.500',
+        ohlc: { o: '3,640.200', h: '3,665.100', l: '3,630.500', c: '3,652.325' },
+        newsTime: '12 hours ago',
+        newsHeadline: '"Gold, Bonds, Toothpaste-Everything Is an AI Trade Now-Streetwise - WSJ"',
+        axisTicks: ['3,800.000', '3,750.000', '3,700.000', '3,650.000', '3,600.000', '3,550.000', '3,500.000']
+      },
+      'BTCUSD': {
+        symbol: 'BTCUSD',
+        rowId: 'BTCUSD',
+        icon: '₿',
+        iconBg: '#F7931A',
+        iconColor: '#FFFFFF',
+        name: 'Bitcoin / U.S. Dollar',
+        provider: 'COINBASE',
+        category: 'Crypto',
+        type: 'Spot',
+        price: '59,321.43',
+        currency: 'USD',
+        deltaAbs: '+6.36',
+        deltaPct: '+0.01%',
+        isBullish: true,
+        statusText: 'Market open 24/7',
+        isOpen: true,
+        vol: '42.15K',
+        avgVol: '38.90K',
+        volRatio: '65%',
+        decimals: 2,
+        spread: '2.50',
+        bid: '59,320.18',
+        ask: '59,322.68',
+        ohlc: { o: '59,120.00', h: '59,850.00', l: '58,900.00', c: '59,321.43' },
+        newsTime: '3 hours ago',
+        newsHeadline: '"Bitcoin Consolidates Near Institutional Support as Global ETF Inflows Rebound"',
+        axisTicks: ['64,000.00', '62,000.00', '60,000.00', '58,000.00', '56,000.00', '54,000.00', '52,000.00']
+      },
+      'ETHUSD': {
+        symbol: 'ETHUSD',
+        rowId: 'ETHUSD',
+        icon: 'Ξ',
+        iconBg: '#627EEA',
+        iconColor: '#FFFFFF',
+        name: 'Ethereum / U.S. Dollar',
+        provider: 'BINANCE',
+        category: 'Crypto',
+        type: 'Spot',
+        price: '1,635.45',
+        currency: 'USD',
+        deltaAbs: '-27.55',
+        deltaPct: '-1.66%',
+        isBullish: false,
+        statusText: 'Market open 24/7',
+        isOpen: true,
+        vol: '182.40K',
+        avgVol: '210.15K',
+        volRatio: '52%',
+        decimals: 2,
+        spread: '0.80',
+        bid: '1,635.05',
+        ask: '1,635.85',
+        ohlc: { o: '1,663.00', h: '1,680.00', l: '1,625.00', c: '1,635.45' },
+        newsTime: '5 hours ago',
+        newsHeadline: '"Ethereum Gas Fees Drop to Multi-Month Low Amid Rapid Layer-2 Adoption"',
+        axisTicks: ['1,850.00', '1,800.00', '1,750.00', '1,700.00', '1,650.00', '1,600.00', '1,550.00']
+      },
+      'SOLUSD': {
+        symbol: 'SOLUSD',
+        rowId: 'SOLUSD',
+        icon: 'S',
+        iconBg: '#14F195',
+        iconColor: '#0B0B0D',
+        name: 'Solana / U.S. Dollar',
+        provider: 'BINANCE',
+        category: 'Crypto',
+        type: 'Spot',
+        price: '70.293',
+        currency: 'USD',
+        deltaAbs: '-0.169',
+        deltaPct: '-0.24%',
+        isBullish: false,
+        statusText: 'Market open 24/7',
+        isOpen: true,
+        vol: '890.12K',
+        avgVol: '940.50K',
+        volRatio: '60%',
+        decimals: 3,
+        spread: '0.045',
+        bid: '70.270',
+        ask: '70.315',
+        ohlc: { o: '70.462', h: '72.150', l: '69.800', c: '70.293' },
+        newsTime: '7 hours ago',
+        newsHeadline: '"Solana DeFi Velocity Surges as Decentralized Exchange Volumes Expand"',
+        axisTicks: ['85.000', '80.000', '75.000', '70.000', '65.000', '60.000', '55.000']
+      },
+      'NIFTY 50': {
+        symbol: 'NIFTY 50',
+        rowId: 'NIFTY50',
+        icon: '₹',
+        iconBg: '#2563EB',
+        iconColor: '#FFFFFF',
+        name: 'NIFTY 50 Benchmark Index',
+        provider: 'NSE India',
+        category: 'Index',
+        type: 'Spot',
+        price: '24,150.50',
+        currency: 'INR',
+        deltaAbs: '+184.20',
+        deltaPct: '+0.77%',
+        isBullish: true,
+        statusText: 'Market open (IST)',
+        isOpen: true,
+        vol: '18.42M',
+        avgVol: '16.85M',
+        volRatio: '82%',
+        decimals: 2,
+        spread: '1.00',
+        bid: '24,150.00',
+        ask: '24,151.00',
+        ohlc: { o: '24,110.20', h: '24,185.00', l: '24,095.40', c: '24,150.50' },
+        newsTime: '2 hours ago',
+        newsHeadline: '"Nifty Climbs Toward 24,500 on Heavy Foreign Institutional Inflows in IT & Banks"',
+        axisTicks: ['25,000.00', '24,750.00', '24,500.00', '24,250.00', '24,000.00', '23,750.00', '23,500.00']
+      },
+      'BANKNIFTY': {
+        symbol: 'BANKNIFTY',
+        rowId: 'BANKNIFTY',
+        icon: 'B',
+        iconBg: '#0284C7',
+        iconColor: '#FFFFFF',
+        name: 'Nifty Bank Index',
+        provider: 'NSE India',
+        category: 'Index',
+        type: 'Spot',
+        price: '51,840.90',
+        currency: 'INR',
+        deltaAbs: '-494.40',
+        deltaPct: '-0.78%',
+        isBullish: false,
+        statusText: 'Market open (IST)',
+        isOpen: true,
+        vol: '9.65M',
+        avgVol: '11.20M',
+        volRatio: '55%',
+        decimals: 2,
+        spread: '2.00',
+        bid: '51,839.90',
+        ask: '51,841.90',
+        ohlc: { o: '52,335.30', h: '52,480.00', l: '51,750.00', c: '51,840.90' },
+        newsTime: '4 hours ago',
+        newsHeadline: '"Private Banking Giants See Mild Profit Booking Following Strong Earnings Run"',
+        axisTicks: ['54,000.00', '53,000.00', '52,000.00', '51,000.00', '50,000.00', '49,000.00', '48,000.00']
+      },
+      'RELIANCE': {
+        symbol: 'RELIANCE',
+        rowId: 'RELIANCE',
+        icon: 'R',
+        iconBg: '#059669',
+        iconColor: '#FFFFFF',
+        name: 'Reliance Industries Ltd',
+        provider: 'NSE India',
+        category: 'Equities',
+        type: 'Stock',
+        price: '₹1,268.40',
+        currency: 'INR',
+        deltaAbs: '+14.80',
+        deltaPct: '+1.18%',
+        isBullish: true,
+        statusText: 'Market open (IST)',
+        isOpen: true,
+        vol: '6.42M',
+        avgVol: '5.80M',
+        volRatio: '74%',
+        decimals: 2,
+        spread: '0.20',
+        bid: '1,268.30',
+        ask: '1,268.50',
+        ohlc: { o: '1,253.60', h: '1,272.00', l: '1,250.00', c: '1,268.40' },
+        newsTime: '6 hours ago',
+        newsHeadline: '"Reliance Green Energy Expansion Gains Traction with New Global Technology Partnership"',
+        axisTicks: ['1,400.00', '1,350.00', '1,300.00', '1,250.00', '1,200.00', '1,150.00', '1,100.00']
+      },
+      'AAPL': {
+        symbol: 'AAPL',
+        rowId: 'AAPL',
+        icon: '',
+        iconBg: '#71717A',
+        iconColor: '#FFFFFF',
+        name: 'Apple Inc.',
+        provider: 'NASDAQ',
+        category: 'Equities',
+        type: 'Stock',
+        price: '234.90',
+        currency: 'USD',
+        deltaAbs: '-1.40',
+        deltaPct: '-0.59%',
+        isBullish: false,
+        statusText: 'Market closed',
+        isOpen: false,
+        vol: '48.20M',
+        avgVol: '52.10M',
+        volRatio: '46%',
+        decimals: 2,
+        spread: '0.04',
+        bid: '234.88',
+        ask: '234.92',
+        ohlc: { o: '236.30', h: '237.10', l: '234.20', c: '234.90' },
+        newsTime: '8 hours ago',
+        newsHeadline: '"Apple Previews Silicon Architecture Innovations Ahead of Worldwide Developer Keynote"',
+        axisTicks: ['260.00', '250.00', '240.00', '230.00', '220.00', '210.00', '200.00']
+      },
+      'NVDA': {
+        symbol: 'NVDA',
+        rowId: 'NVDA',
+        icon: 'N',
+        iconBg: '#16A34A',
+        iconColor: '#FFFFFF',
+        name: 'NVIDIA Corporation',
+        provider: 'NASDAQ',
+        category: 'Equities',
+        type: 'Stock',
+        price: '142.20',
+        currency: 'USD',
+        deltaAbs: '+3.80',
+        deltaPct: '+2.75%',
+        isBullish: true,
+        statusText: 'Market closed',
+        isOpen: false,
+        vol: '65.40M',
+        avgVol: '58.90M',
+        volRatio: '84%',
+        decimals: 2,
+        spread: '0.03',
+        bid: '142.18',
+        ask: '142.21',
+        ohlc: { o: '138.40', h: '143.50', l: '138.00', c: '142.20' },
+        newsTime: '4 hours ago',
+        newsHeadline: '"Accelerated AI Server Shipments Push Semiconductor Index to Fresh Record Highs"',
+        axisTicks: ['160.00', '150.00', '140.00', '130.00', '120.00', '110.00', '100.00']
+      },
+      'EURUSD': {
+        symbol: 'EURUSD',
+        rowId: 'EURUSD',
+        icon: '€',
+        iconBg: '#3B82F6',
+        iconColor: '#FFFFFF',
+        name: 'Euro / U.S. Dollar',
+        provider: 'FXCM',
+        category: 'Forex',
+        type: 'Currency',
+        price: '1.05425',
+        currency: 'USD',
+        deltaAbs: '-0.00185',
+        deltaPct: '-0.18%',
+        isBullish: false,
+        statusText: 'Market open (OTC)',
+        isOpen: true,
+        vol: '1.24M',
+        avgVol: '1.15M',
+        volRatio: '68%',
+        decimals: 5,
+        spread: '0.00012',
+        bid: '1.05419',
+        ask: '1.05431',
+        ohlc: { o: '1.05610', h: '1.05750', l: '1.05380', c: '1.05425' },
+        newsTime: '10 hours ago',
+        newsHeadline: '"European Central Bank Reaffirms Data-Dependent Stance as Inflation Normalizes"',
+        axisTicks: ['1.09000', '1.08000', '1.07000', '1.06000', '1.05000', '1.04000', '1.03000']
+      },
+      'CRUDEOIL': {
+        symbol: 'CRUDEOIL',
+        rowId: 'CRUDEOIL',
+        icon: '🛢',
+        iconBg: '#D97706',
+        iconColor: '#FFFFFF',
+        name: 'Crude Oil WTI Futures',
+        provider: 'NYMEX',
+        category: 'Commodity',
+        type: 'Futures',
+        price: '68.90',
+        currency: 'USD',
+        deltaAbs: '-0.65',
+        deltaPct: '-0.93%',
+        isBullish: false,
+        statusText: 'Market open',
+        isOpen: true,
+        vol: '312.40K',
+        avgVol: '345.00K',
+        volRatio: '58%',
+        decimals: 2,
+        spread: '0.03',
+        bid: '68.88',
+        ask: '68.91',
+        ohlc: { o: '69.55', h: '70.20', l: '68.40', c: '68.90' },
+        newsTime: '11 hours ago',
+        newsHeadline: '"Energy Traders Weigh Global Inventory Builds Ahead of Monthly OPEC Production Review"',
+        axisTicks: ['80.00', '76.00', '72.00', '68.00', '64.00', '60.00', '56.00']
+      }
+    };
+
+    // State Variables
+    let currentTheme = 'dark';
+    let activeSymbolData = instrumentsData['XAUUSD'];
+    let orderSide = 'BUY';
+    let currentChartStyle = 'candles';
+    let isVolumeVisible = true;
+    let rightPanelCollapsed = false;
+
+    // ==========================================================================
+    // 2. THEME ENGINE & COMPONENT SYNC
+    // ==========================================================================
+    function toggleTheme() {
+      const html = document.documentElement;
+      const themeLabel = document.getElementById('themeLabel');
+      if (currentTheme === 'dark') {
+        html.setAttribute('data-theme', 'light');
+        currentTheme = 'light';
+        themeLabel.textContent = 'Warm Light';
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        currentTheme = 'dark';
+        themeLabel.textContent = 'Amber Dark';
+      }
+      // Re-render chart to adopt theme gridlines/colors
+      renderCandlesForSymbol(activeSymbolData.symbol);
+    }
+
+    // ==========================================================================
+    // 3. SELECTION & SYNCHRONIZATION ENGINE
+    // ==========================================================================
+    function selectInstrument(sym) {
+      const data = instrumentsData[sym] || instrumentsData['XAUUSD'];
+      activeSymbolData = data;
+
+      // 1. Update Watchlist Selected Highlight
+      document.querySelectorAll('.wl-table-row').forEach(row => row.classList.remove('selected'));
+      const activeRow = document.getElementById('wl-row-' + (data.rowId || sym));
+      if (activeRow) {
+        activeRow.classList.add('selected');
+      }
+
+      // 2. Update Selected Instrument Details Panel (Below Watchlist)
+      const iconEl = document.getElementById('instDetailIcon');
+      if (iconEl) {
+        iconEl.textContent = data.icon;
+        iconEl.style.background = data.iconBg;
+        iconEl.style.color = data.iconColor;
+      }
+      document.getElementById('instDetailSymbol').textContent = data.symbol;
+      document.getElementById('instDetailFullName').innerHTML = `<span>${data.name}</span> <span style="color:var(--text-muted);">&middot;</span> <span id="instDetailProvider">${data.provider}</span>`;
+      document.getElementById('instDetailCategory').textContent = `${data.category} · ${data.type}`;
+      document.getElementById('instDetailPrice').textContent = data.price;
+      document.getElementById('instDetailCurrency').textContent = data.currency;
+
+      const deltaLine = document.getElementById('instDetailDelta');
+      deltaLine.style.color = data.isBullish ? 'var(--color-bullish)' : 'var(--color-bearish)';
+      document.getElementById('instDetailDeltaAbs').textContent = data.deltaAbs;
+      document.getElementById('instDetailDeltaPct').textContent = data.deltaPct;
+
+      const statusEl = document.getElementById('instDetailStatus');
+      statusEl.style.color = data.isOpen ? 'var(--color-bullish)' : 'var(--text-muted)';
+      document.getElementById('instDetailStatusText').textContent = data.statusText;
+
+      document.getElementById('instDetailVol').textContent = data.vol;
+      document.getElementById('instDetailAvgVol').textContent = data.avgVol;
+      document.getElementById('instDetailVolRatio').style.width = data.volRatio;
+
+      document.getElementById('instDetailNewsTime').textContent = data.newsTime;
+      document.getElementById('instDetailNewsHeadline').textContent = data.newsHeadline;
+
+      // 3. Update Chart Header Overlay & Telemetry
+      const headerIcon = document.getElementById('chartHeaderBadgeIcon');
+      if (headerIcon) {
+        headerIcon.textContent = data.icon;
+        headerIcon.style.background = data.iconBg;
+        headerIcon.style.color = data.iconColor;
+      }
+      document.getElementById('chartHeaderFullName').textContent = `${data.name} · 1D · ${data.provider}`;
+      const headerStatus = document.getElementById('chartHeaderStatusBadge');
+      if (headerStatus) {
+        headerStatus.textContent = data.isOpen ? '● Market open' : '● Closed';
+        headerStatus.className = data.isOpen ? 'status-pill-green' : 'sub-pill-tag';
+      }
+
+      document.getElementById('ohlcO').textContent = data.ohlc.o;
+      document.getElementById('ohlcH').textContent = data.ohlc.h;
+      document.getElementById('ohlcL').textContent = data.ohlc.l;
+      document.getElementById('ohlcC').textContent = data.ohlc.c;
+      document.getElementById('ohlcC').style.color = data.isBullish ? 'var(--color-bullish)' : 'var(--color-bearish)';
+      
+      const ohlcDelta = document.getElementById('ohlcDelta');
+      ohlcDelta.textContent = `${data.deltaAbs} (${data.deltaPct})`;
+      ohlcDelta.style.color = data.isBullish ? 'var(--color-bullish)' : 'var(--color-bearish)';
+
+      // 4. Update Quick Buy / Sell Buttons
+      document.getElementById('quickSellPrice').textContent = data.bid;
+      document.getElementById('quickSpreadLabel').textContent = data.spread;
+      document.getElementById('quickBuyPrice').textContent = data.ask;
+      document.getElementById('chartVolLabel').textContent = data.vol;
+
+      // 5. Update Topbar Symbol Pill
+      const topIcon = document.getElementById('topbarSymbolIcon');
+      if (topIcon) {
+        topIcon.textContent = data.icon;
+        topIcon.style.background = data.iconBg;
+        topIcon.style.color = data.iconColor;
+      }
+      document.getElementById('activeChartSymbol').textContent = data.symbol;
+      const topSession = document.getElementById('activeChartSession');
+      if (topSession) {
+        topSession.textContent = data.isOpen ? '● Open' : 'Closed';
+        topSession.className = data.isOpen ? 'status-pill-green' : 'sub-pill-tag';
+      }
+
+      // 6. Update Price Axis & Current Price Tag
+      document.getElementById('axisPriceTag').textContent = data.price;
+      const rect = document.getElementById('axisPriceRect');
+      if (rect) {
+        rect.setAttribute('fill', data.isBullish ? 'var(--color-bullish)' : 'var(--color-bearish)');
+      }
+      const line = document.getElementById('currentPriceLine');
+      if (line) {
+        line.setAttribute('stroke', data.isBullish ? 'var(--color-bullish)' : 'var(--color-bearish)');
+      }
+
+      // 7. Update Price Axis Labels
+      const axisGroup = document.getElementById('chartPriceAxisLabels');
+      if (axisGroup && data.axisTicks) {
+        let ticksHtml = '';
+        const yCoords = [60, 120, 180, 240, 300, 360, 420];
+        data.axisTicks.forEach((tick, i) => {
+          const y = yCoords[i] || (60 + i * 50);
+          ticksHtml += `<text x="960" y="${y}" text-anchor="middle">${tick}</text>`;
+        });
+        axisGroup.innerHTML = ticksHtml;
+      }
+
+      // 8. Re-render Candlesticks & Volume for selected symbol
+      renderCandlesForSymbol(sym);
+
+      // 9. Update Home Hero Preview if needed
+      const heroTicker = document.getElementById('heroChartTicker');
+      if (heroTicker) heroTicker.textContent = data.symbol;
+      const heroPrice = document.getElementById('heroChartPrice');
+      if (heroPrice) heroPrice.textContent = data.price;
+      const heroDelta = document.getElementById('heroChartDelta');
+      if (heroDelta) {
+        heroDelta.textContent = `${data.deltaAbs} (${data.deltaPct})`;
+        heroDelta.className = data.isBullish ? 'ticker-delta delta-bullish' : 'ticker-delta delta-bearish';
+      }
+    }
+
+    // Compatibility wrapper for clicks from other views
+    function loadSymbolInChart(symbol, price, delta, isBullish) {
+      selectInstrument(symbol);
+      switchView('view-chart');
+    }
+
+    // ==========================================================================
+    // 4. CHART RENDERING ENGINE (CANDLESTICKS, WICKS & VOLUME)
+    // ==========================================================================
+    function renderCandlesForSymbol(symbol) {
+      const candlesGroup = document.getElementById('chartCandlesGroup');
+      const volumeGroup = document.getElementById('chartVolumeGroup');
+      if (!candlesGroup) return;
+
+      // Seed deterministic series based on symbol
+      let seed = 0;
+      for (let i = 0; i < symbol.length; i++) seed += symbol.charCodeAt(i);
+
+      let candleHtml = '';
+      let volumeHtml = '';
+
+      const count = 38;
+      const startX = 35;
+      const stepX = 23;
+
+      let prevClose = 220;
+      for (let i = 0; i < count; i++) {
+        const x = startX + i * stepX;
+        const rand1 = Math.sin(seed + i * 0.7) * 45 + Math.cos(i * 0.4) * 20;
+        const bull = (rand1 >= -5);
+
+        const open = prevClose;
+        const close = Math.max(50, Math.min(380, open + (bull ? -(Math.abs(rand1) * 0.45 + 4) : (Math.abs(rand1) * 0.45 + 4))));
+        const high = Math.min(open, close) - (Math.abs(Math.sin(i)) * 18 + 3);
+        const low = Math.max(open, close) + (Math.abs(Math.cos(i)) * 18 + 3);
+        prevClose = close;
+
+        const color = bull ? 'var(--color-bullish)' : 'var(--color-bearish)';
+        const top = Math.min(open, close);
+        const height = Math.max(Math.abs(open - close), 3);
+
+        // Candlestick wicks & body
+        if (currentChartStyle === 'candles' || currentChartStyle === 'heikin') {
+          candleHtml += `<line x1="${x}" y1="${high}" x2="${x}" y2="${low}" stroke="${color}" stroke-width="1.2"/>`;
+          candleHtml += `<rect x="${x - 5}" y="${top}" width="10" height="${height}" fill="${color}" rx="1"/>`;
+        } else if (currentChartStyle === 'line') {
+          // Line mode connects closes
+          if (i === 0) candleHtml += `<path d="M ${x} ${close}`;
+          else candleHtml += ` L ${x} ${close}`;
+          if (i === count - 1) candleHtml += `" fill="none" stroke="var(--color-amber)" stroke-width="2"/>`;
+        }
+
+        // Volume bar in lower pane (y: 390 to 465)
+        const volHeight = Math.abs(Math.sin(seed + i * 1.2)) * 65 + 15;
+        const volY = 468 - volHeight;
+        if (isVolumeVisible) {
+          volumeHtml += `<rect x="${x - 5}" y="${volY}" width="10" height="${volHeight}" fill="${color}" opacity="0.38" rx="1"/>`;
+        }
+      }
+
+      candlesGroup.innerHTML = candleHtml;
+      if (volumeGroup) {
+        volumeGroup.innerHTML = volumeHtml;
+      }
+    }
+
+    // Toggle Volume visibility
+    function toggleVolumeBars() {
+      isVolumeVisible = !isVolumeVisible;
+      renderCandlesForSymbol(activeSymbolData.symbol);
+    }
+
+    // Cycle Chart Styles (Candles -> Line -> Heikin Ashi)
+    function cycleChartStyle() {
+      if (currentChartStyle === 'candles') {
+        currentChartStyle = 'line';
+        document.getElementById('chartStyleLabel').textContent = 'Line';
+      } else if (currentChartStyle === 'line') {
+        currentChartStyle = 'heikin';
+        document.getElementById('chartStyleLabel').textContent = 'Heikin';
+      } else {
+        currentChartStyle = 'candles';
+        document.getElementById('chartStyleLabel').textContent = 'Candles';
+      }
+      renderCandlesForSymbol(activeSymbolData.symbol);
+    }
+
+    // Right Analytical Panel Collapse / Expand (from Far-Right Rail)
+    function toggleRightPanel(tab) {
+      const panel = document.getElementById('rightAnalyticalPanel');
+      const railBtn = document.getElementById('railBtnWatchlist');
+      if (!panel) return;
+
+      rightPanelCollapsed = !rightPanelCollapsed;
+      if (rightPanelCollapsed) {
+        panel.classList.add('collapsed');
+        if (railBtn) railBtn.classList.remove('active');
+      } else {
+        panel.classList.remove('collapsed');
+        if (railBtn) railBtn.classList.add('active');
+      }
+    }
+
+    // Crosshair Hover Handler
+    function handleChartHover(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 1000;
+      const y = ((e.clientY - rect.top) / rect.height) * 500;
+
+      const crosshairX = document.getElementById('crosshairX');
+      const crosshairY = document.getElementById('crosshairY');
+
+      if (crosshairX && crosshairY) {
+        crosshairX.setAttribute('y1', Math.max(0, Math.min(470, y)));
+        crosshairX.setAttribute('y2', Math.max(0, Math.min(470, y)));
+        crosshairY.setAttribute('x1', Math.max(0, Math.min(920, x)));
+        crosshairY.setAttribute('x2', Math.max(0, Math.min(920, x)));
+      }
+    }
+
+    // View Switcher
+    function switchView(viewId) {
+      document.querySelectorAll('.view-content').forEach(view => view.classList.remove('active-view'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active-view');
+
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.getAttribute('onclick').includes(viewId)) btn.classList.add('active');
+      });
+
+      const globalHeader = document.getElementById('globalHeader');
+      const tickerStrip = document.getElementById('tickerStrip');
+      if (viewId === 'view-chart') {
+        globalHeader.style.display = 'none';
+        tickerStrip.style.display = 'none';
+        selectInstrument(activeSymbolData.symbol);
+      } else {
+        globalHeader.style.display = 'flex';
+        tickerStrip.style.display = 'flex';
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Timeframe selector
+    function setChartInterval(btn, tf) {
+      document.querySelectorAll('.chart-topbar .topbar-btn').forEach(b => {
+        if (['1m','5m','15m','1h','4h','D','W'].includes(b.textContent.trim())) {
+          b.classList.remove('active');
+        }
+      });
+      btn.classList.add('active');
+      renderCandlesForSymbol(activeSymbolData.symbol);
+    }
+
+    function setBottomRange(btn, range) {
+      document.querySelectorAll('.range-pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCandlesForSymbol(activeSymbolData.symbol);
+    }
+
+    // Draw Tools Interaction
+    function activateDrawTool(btn, toolName) {
+      if (btn) {
+        document.querySelectorAll('.draw-tool-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      alert(`[DEMO] Tool Activated: ${toolName}. Click and drag on chart canvas to place.`);
+    }
+
+    function toggleMagnet(btn) {
+      btn.classList.toggle('active');
+      alert('[DEMO] Magnet mode toggled: Snapping to candle open/high/low/close.');
+    }
+
+    function toggleLockDrawings(btn) {
+      btn.classList.toggle('active');
+      alert('[DEMO] Lock drawings toggled: All canvas overlays locked.');
+    }
+
+    function toggleHideDrawings(btn) {
+      const trend = document.getElementById('overlayTrendline');
+      if (trend) {
+        trend.style.display = trend.style.display === 'none' ? 'block' : 'none';
+      }
+      btn.classList.toggle('active');
+    }
+
+    function clearCanvasDrawings() {
+      const trend = document.getElementById('overlayTrendline');
+      if (trend) trend.style.display = 'none';
+      alert('Drawings removed from active chart canvas.');
+    }
+
+    function toggleWorkspaceFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Bottom Trading Drawer Toggle
+    function toggleTradingDrawer() {
+      const drawer = document.getElementById('tradingDrawer');
+      if (drawer.style.height === '34px') {
+        drawer.style.height = '160px';
+      } else {
+        drawer.style.height = '34px';
+      }
+    }
+
+    function switchDrawerTab(tab, tabName) {
+      document.querySelectorAll('.drawer-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    }
+
+    function closePosition(btn) {
+      btn.closest('tr').remove();
+      alert('Simulated position closed at market price.');
+    }
+
+    // Screener & Market Filter Helpers
+    function filterMarketCards(btn, cat) {
+      document.querySelectorAll('.market-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.market-card').forEach(card => {
+        card.style.display = (cat === 'all' || card.getAttribute('data-cat') === cat) ? 'block' : 'none';
+      });
+    }
+
+    function applyScreenerFilter(chip, type) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      document.querySelectorAll('#screenerTbody tr').forEach(row => {
+        const rowType = row.getAttribute('data-type') || '';
+        row.style.display = (type === 'all' || rowType.includes(type)) ? '' : 'none';
+      });
+    }
+
+    function filterScreenerTable(query) {
+      const q = query.toLowerCase();
+      document.querySelectorAll('#screenerTbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    // Modal Handlers
+    function openSearchModal() {
+      document.getElementById('searchModal').classList.add('active');
+      setTimeout(() => document.getElementById('symbolSearchInput').focus(), 50);
+    }
+
+    function closeSearchModal() {
+      document.getElementById('searchModal').classList.remove('active');
+    }
+
+    function openOrderModal(symbol, price, side = 'BUY') {
+      document.getElementById('orderModalTitle').textContent = `Paper Order · ${symbol}`;
+      document.getElementById('orderPriceInput').value = price;
+      setOrderSide(side);
+      document.getElementById('orderModal').classList.add('active');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.remove('active');
+    }
+
+    function openIndicatorsModal() {
+      document.getElementById('indicatorsModal').classList.add('active');
+    }
+
+    function closeIndicatorsModal() {
+      document.getElementById('indicatorsModal').classList.remove('active');
+    }
+
+    function openAlertModal() {
+      alert(`[DEMO] Create Price Alert on ${activeSymbolData.symbol} at ${activeSymbolData.price}. Trigger: Crossing level.`);
+    }
+
+    function closeModalOnBackdrop(e, modalId) {
+      if (e.target.id === modalId) {
+        document.getElementById(modalId).classList.remove('active');
+      }
+    }
+
+    function setOrderSide(side) {
+      orderSide = side;
+      const buyTab = document.getElementById('orderBuyTab');
+      const sellTab = document.getElementById('orderSellTab');
+      if (side === 'BUY') {
+        buyTab.className = 'order-tab active-buy';
+        sellTab.className = 'order-tab';
+      } else {
+        buyTab.className = 'order-tab';
+        sellTab.className = 'order-tab active-sell';
+      }
+    }
+
+    function calculateOrderMargin() {
+      const qty = parseFloat(document.getElementById('orderQtyInput').value) || 0;
+      const p = parseFloat(activeSymbolData.price.replace(/[^0-9.]/g, '')) || 100;
+      document.getElementById('orderMarginEstimate').textContent = `$${(qty * p * 0.1).toFixed(2)}`;
+    }
+
+    function submitSimulatedOrder() {
+      const qty = document.getElementById('orderQtyInput').value;
+      alert(`Simulated ${orderSide} Order Placed!
+Instrument: ${activeSymbolData.symbol}
+Quantity: ${qty}
+Execution: Market Fill.`);
+      closeOrderModal();
+    }
+
+    function toggleIndicator(name) {
+      if (name === 'EMA 20') {
+        const line = document.getElementById('ema20Line');
+        const badge = document.getElementById('status-ema20');
+        if (line.style.display === 'none') {
+          line.style.display = 'block';
+          badge.className = 'rating-badge rating-buy';
+          badge.textContent = 'ACTIVE';
+        } else {
+          line.style.display = 'none';
+          badge.className = 'rating-badge rating-neutral';
+          badge.textContent = 'INACTIVE';
+        }
+      } else if (name === 'EMA 50') {
+        const line = document.getElementById('ema50Line');
+        const badge = document.getElementById('status-ema50');
+        if (line.style.display === 'none') {
+          line.style.display = 'block';
+          badge.className = 'rating-badge rating-buy';
+          badge.textContent = 'ACTIVE';
+        } else {
+          line.style.display = 'none';
+          badge.className = 'rating-badge rating-neutral';
+          badge.textContent = 'INACTIVE';
+        }
+      } else {
+        alert(`[DEMO] Toggled ${name} overlay on chart.`);
+      }
+    }
+
+    function searchSymbols(query) {
+      const q = query.toLowerCase();
+      document.querySelectorAll('#searchResultsList .watchlist-row').forEach(r => {
+        r.style.display = r.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    function selectSearchedSymbol(symbol) {
+      closeSearchModal();
+      selectInstrument(symbol);
+      switchView('view-chart');
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearchModal();
+      }
+      if (e.key === 'Escape') {
+        closeSearchModal();
+        closeOrderModal();
+        closeIndicatorsModal();
+      }
+    });
+
+    // Initialize Default Instrument (XAUUSD from reference screenshot)
+    window.addEventListener('DOMContentLoaded', () => {
+      selectInstrument('XAUUSD');
+    });
+  </script>
+
+</body>
+</html>

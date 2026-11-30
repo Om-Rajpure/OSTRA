@@ -1,0 +1,42 @@
+# Environment & Secrets (NEVER COMMIT CREDENTIALS)
+.env
+*.env
+*.env.local
+*.env.*.local
+services/api/.env
+infrastructure/.env
+
+# Dependencies & Build Outputs
+node_modules/
+dist/
+build/
+.pnpm-store/
+.pnpm-task-run-state-v1
+.npmrc
+
+# Python Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE & Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS & Logs
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+*.log

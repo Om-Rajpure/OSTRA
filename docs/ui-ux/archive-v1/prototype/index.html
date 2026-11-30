@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSTRA — Stage 5: Interactive Android Prototype (Demo Data)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="studio-bar">
+  <div class="studio-brand">
+    <span class="studio-title">OSTRA PROTOTYPE</span>
+    <span class="demo-badge">ILLUSTRATIVE DEMO DATA &middot; NO LIVE BROKER / API</span>
+  </div>
+  <div class="studio-controls">
+    <button class="sbtn" onclick="openEntry('splash')">Splash</button>
+    <button class="sbtn" onclick="openEntry('onboarding')">Onboarding</button>
+    <button class="sbtn" onclick="openEntry('login')">Login/Guest</button>
+    <button class="sbtn on" id="btn-app" onclick="openEntry('app')">App Shell</button>
+    <span style="width:1px;height:18px;background:var(--border)"></span>
+    <button class="sbtn on" id="vp-std" onclick="setViewport('std')">360&times;793</button>
+    <button class="sbtn" id="vp-lg" onclick="setViewport('large')">412&times;880</button>
+    <button class="sbtn" id="vp-land" onclick="setViewport('land')">Landscape</button>
+    <span style="width:1px;height:18px;background:var(--border)"></span>
+    <button class="sbtn" id="btn-nse-toggle" onclick="toggleNseSession()">NSE: CLOSED</button>
+    <button class="sbtn on" id="btn-ticks" onclick="toggleTicks()">Tick Sim: ON</button>
+    <button class="sbtn" onclick="handleBack()">&#9664; Android Back</button>
+  </div>
+</div>
+
+<div class="stage-wrap">
+  <div class="phone-shell" id="phone">
+    <div class="status-bar">
+      <span id="sb-time">11:28 IST</span>
+      <span>5G &bull; 92%</span>
+    </div>
+
+    <div class="app-body" id="app-body"></div>
+
+    <div class="bottom-nav hidden" id="bottom-nav">
+      <button class="nav-tab on" data-tab="markets" onclick="switchTab('markets')"><span>&#9776;</span><span>Markets</span></button>
+      <button class="nav-tab" data-tab="explore" onclick="switchTab('explore')"><span>&#9737;</span><span>Explore</span></button>
+      <button class="nav-tab" data-tab="chart" onclick="switchTab('chart')"><span>&#9703;</span><span>Chart</span></button>
+      <button class="nav-tab" data-tab="portfolio" onclick="switchTab('portfolio')"><span>&#9635;</span><span>Portfolio</span></button>
+      <button class="nav-tab" data-tab="profile" onclick="switchTab('profile')"><span>&#9881;</span><span>Profile</span></button>
+    </div>
+
+    <div class="scrim hidden" id="scrim" onclick="onScrimTap(event)"></div>
+    <div class="toast hidden" id="toast"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

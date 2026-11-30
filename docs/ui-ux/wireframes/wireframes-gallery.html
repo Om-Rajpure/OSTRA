@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSTRA — Stage 2: Low-Fidelity Wireframe Gallery (18 Screens + States)</title>
+<style>
+  :root {
+    --canvas: #121316;
+    --card: #1a1c20;
+    --wire-bg: #f6f7f9;
+    --wire-surface: #ffffff;
+    --wire-muted: #e5e7eb;
+    --wire-dark: #d1d5db;
+    --wire-ink: #111827;
+    --wire-sub: #6b7280;
+    --wire-line: #9ca3af;
+    --accent: #b45309;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--canvas); color: #e5e7eb; font-family: var(--sans); padding: 28px 24px 64px; }
+  header { max-width: 1400px; margin: 0 auto 24px; border-bottom: 1px solid #2e323b; padding-bottom: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  h1 { font-size: 24px; letter-spacing: 0.02em; }
+  .sub { font-size: 13px; color: #9ca3af; margin-top: 4px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fbtn { background: #22252b; border: 1px solid #374151; color: #d1d5db; padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .fbtn.active { background: #e5e7eb; color: #111827; border-color: #e5e7eb; }
+
+  .grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 22px; align-items: start; }
+  .wf-card { background: var(--card); border: 1px solid #2e323b; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .wf-card.wide { grid-column: 1 / -1; }
+  .wf-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .wf-id { font-family: var(--mono); font-size: 11px; color: #fbbf24; background: rgba(251,191,36,0.12); padding: 2px 6px; border-radius: 4px; }
+  .wf-title { font-size: 14px; font-weight: 700; color: #f3f4f6; }
+  .wf-dim { font-family: var(--mono); font-size: 10.5px; color: #9ca3af; }
+  .wf-purpose { font-size: 11.5px; color: #9ca3af; line-height: 1.45; }
+
+  /* Phone Wireframe Shell (scaled 360x800 -> 288x640 / 0.8x) */
+  .phone {
+    width: 100%; max-width: 288px; height: 590px; margin: 0 auto;
+    background: var(--wire-bg); color: var(--wire-ink);
+    border: 2px solid #4b5563; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; position: relative; font-size: 10px;
+  }
+  .phone.landscape {
+    max-width: 660px; height: 300px; border-radius: 20px;
+  }
+  .sb { height: 20px; background: var(--wire-muted); border-bottom: 1px solid var(--wire-dark); display: flex; justify-content: space-between; align-items: center; padding: 0 12px; font-family: var(--mono); font-size: 8.5px; color: var(--wire-sub); flex-shrink: 0; }
+  .topbar { height: 40px; background: var(--wire-surface); border-bottom: 1px solid var(--wire-dark); display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-weight: 700; flex-shrink: 0; }
+  .body { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; position: relative; }
+  .bnav { height: 46px; background: var(--wire-surface); border-top: 1px solid var(--wire-dark); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; text-align: center; font-size: 8px; color: var(--wire-sub); flex-shrink: 0; padding-bottom: 4px; }
+  .bnav .on { color: var(--wire-ink); font-weight: 700; text-decoration: underline; }
+
+  /* Wireframe primitives */
+  .box { border: 1px dashed var(--wire-line); background: var(--wire-surface); border-radius: 6px; padding: 6px; }
+  .box-fill { border: 1px solid var(--wire-dark); background: var(--wire-muted); border-radius: 6px; padding: 6px; }
+  .pill { border: 1px solid var(--wire-line); background: var(--wire-surface); border-radius: 999px; padding: 3px 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 8.5px; }
+  .pill.on { background: var(--wire-ink); color: #fff; border-color: var(--wire-ink); }
+  .btn-wf { height: 34px; border: 1.5px solid var(--wire-ink); background: var(--wire-ink); color: #fff; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-size: 10px; }
+  .btn-wf.out { background: var(--wire-surface); color: var(--wire-ink); border-style: solid; }
+  .row-wf { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--wire-muted); padding: 6px 2px; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .circ { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--wire-line); background: var(--wire-muted); display: grid; place-items: center; font-family: var(--mono); font-size: 8px; flex-shrink: 0; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; background: var(--wire-surface);
+    border-top: 2px solid var(--wire-ink); border-radius: 14px 14px 0 0; padding: 6px 10px 10px;
+    display: flex; flex-direction: column; gap: 6px; box-shadow: 0 -8px 20px rgba(0,0,0,0.18);
+  }
+  .handle { width: 28px; height: 3px; background: var(--wire-line); border-radius: 2px; margin: 0 auto 2px; }
+  .dp-tag { font-family: var(--mono); font-size: 7.5px; color: var(--accent); background: #fef3c7; border: 1px solid #fcd34d; padding: 1px 4px; border-radius: 3px; }
+  .chart-zone { flex: 1; background: #fff; border: 1px solid var(--wire-dark); border-radius: 6px; position: relative; display: flex; overflow: hidden; }
+  .y-axis { width: 48px; border-left: 1px dashed var(--wire-line); background: #fafafa; padding: 4px; font-family: var(--mono); font-size: 7.5px; display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
+  .skel { background: #e5e7eb; border-radius: 4px; height: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>OSTRA — Low-Fidelity Wireframes (18 Screens + Key States)</h1>
+    <p class="sub">Structural greyscale blueprints with dp dimensions, touch-zone markers, and interaction states &middot; Pre-visual design</p>
+  </div>
+  <div class="filters">
+    <button class="fbtn active" onclick="filterGroup('all', this)">All (20)</button>
+    <button class="fbtn" onclick="filterGroup('entry', this)">Entry &amp; Auth (1-3)</button>
+    <button class="fbtn" onclick="filterGroup('markets', this)">Markets &amp; Search (4-7)</button>
+    <button class="fbtn" onclick="filterGroup('chart', this)">Chart Workspace (8-12)</button>
+    <button class="fbtn" onclick="filterGroup('trading', this)">Paper Trading (13-16)</button>
+    <button class="fbtn" onclick="filterGroup('profile', this)">Alerts &amp; Settings (17-18)</button>
+  </div>
+</header>
+
+<div class="grid" id="grid">
+
+  <!-- 1. Splash -->
+  <div class="wf-card" data-group="entry">
+    <div class="wf-meta"><span class="wf-id">WF-01</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">1. Splash Screen</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="body" style="justify-content:center;align-items:center;text-align:center;gap:10px">
+        <div class="box" style="width:58px;height:58px;display:grid;place-items:center;font-weight:700">[LOGO]<br><span class="dp-tag">72dp</span></div>
+        <div style="font-size:18px;font-weight:800;letter-spacing:0.14em">OSTRA</div>
+        <div style="font-size:8px;color:var(--wire-sub)">MULTI-MARKET TRADING COCKPIT</div>
+        <div style="position:absolute;bottom:28px;width:96px;height:3px;background:var(--wire-dark)"><div style="width:45%;height:100%;background:var(--wire-ink)"></div></div>
+        <div style="position:absolute;bottom:14px;font-size:7.5px;color:var(--wire-sub)">&lt; 800ms session hydrate</div>
+      </div>
+    </div>
+    <p class="wf-purpose">Brand anchor + instant routing to Onboarding (first run) or Markets/Chart (returning).</p>
+  </div>
+
+  <!-- 2. Onboarding -->
+  <div class="wf-card" data-group="entry">
+    <div class="wf-meta"><span class="wf-id">WF-02</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">2. Onboarding (3-Slide Pager)</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="topbar"><span>Step 1/3</span><span class="pill">Skip <span class="dp-tag">48dp</span></span></div>
+      <div class="body" style="justify-content:space-between">
+        <div class="box" style="height:210px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center">
+          <div>[Vector Cockpit Card]</div>
+          <div style="display:flex;gap:4px"><span class="pill">NSE IST</span><span class="pill">FX OTC</span><span class="pill">CRYPTO</span></div>
+          <span class="dp-tag">328 &times; 300 dp</span>
+        </div>
+        <div style="text-align:center;padding:0 6px">
+          <div style="font-size:14px;font-weight:800">Three Markets, One Cockpit</div>
+          <div style="font-size:9px;color:var(--wire-sub);margin-top:4px">Track NSE equities, Forex &amp; Gold, and 24/7 Crypto with honest session rules.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div style="display:flex;gap:4px"><span style="width:18px;height:4px;background:var(--wire-ink);border-radius:2px"></span><span style="width:5px;height:4px;background:var(--wire-dark);border-radius:2px"></span><span style="width:5px;height:4px;background:var(--wire-dark);border-radius:2px"></span></div>
+          <div class="btn-wf" style="width:100%">Continue <span class="dp-tag">48dp</span></div>
+          <div style="font-size:8.5px;text-decoration:underline">Already have an account? Sign In</div>
+        </div>
+      </div>
+    </div>
+    <p class="wf-purpose">3 value-prop slides with top-right Skip and direct guest exploration path.</p>
+  </div>
+
+  <!-- 3. Login / Registration -->
+  <div class="wf-card" data-group="entry">
+    <div class="wf-meta"><span class="wf-id">WF-03</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">3. Login / Registration (+ Guest)</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="topbar"><span>&larr; Back</span><span>OSTRA AUTH</span><span></span></div>
+      <div class="body">
+        <div class="box-fill" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px">
+          <div style="background:#fff;text-align:center;padding:5px;border-radius:4px;font-weight:700">Sign In</div>
+          <div style="text-align:center;padding:5px;color:var(--wire-sub)">Create Account</div>
+        </div>
+        <div class="box" style="height:36px;display:flex;align-items:center;justify-content:space-between"><span>Email address</span><span class="dp-tag">48dp</span></div>
+        <div class="box" style="height:36px;display:flex;align-items:center;justify-content:space-between"><span>Password / OTP</span><span class="dp-tag">48dp</span></div>
+        <div class="row-between" style="font-size:8.5px"><span>Forgot password?</span><span>Use Email OTP</span></div>
+        <div class="btn-wf">Continue <span class="dp-tag">48dp</span></div>
+        <div style="text-align:center;font-size:8px;color:var(--wire-sub);margin:4px 0">--- OR ---</div>
+        <div class="btn-wf out">Continue with Google</div>
+        <div class="box" style="text-align:center;font-weight:600;margin-top:4px">Continue as Guest (Paper Mode) <span class="dp-tag">48dp</span></div>
+        <div class="box-fill" style="font-size:8px;color:#b91c1c;border-color:#fca5a5;margin-top:auto">Error State Slot: "Invalid OTP or offline"</div>
+      </div>
+    </div>
+    <p class="wf-purpose">Unified Sign-In/Register segmented switch + optional Guest demo entry without forced login wall.</p>
+  </div>
+
+  <!-- 4. Home / Market Overview -->
+  <div class="wf-card" data-group="markets">
+    <div class="wf-meta"><span class="wf-id">WF-04</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">4. Home / Market Overview</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="topbar"><span>MARKETS <span class="dp-tag">52dp</span></span><span>[Search] [Bell]</span></div>
+      <div class="body">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+          <div class="box"><div style="font-weight:700">INDIA NSE</div><div>NIFTY 24,182</div><div style="font-size:7.5px">CLOSED</div></div>
+          <div class="box"><div style="font-weight:700">FX/GOLD</div><div>XAU 2,648</div><div style="font-size:7.5px">&bull; LIVE</div></div>
+          <div class="box"><div style="font-weight:700">CRYPTO</div><div>BTC 96,420</div><div style="font-size:7.5px">&bull; 24/7</div></div>
+        </div>
+        <div class="box-fill row-between"><span>Paper Equity: <b>$100,482</b> (+0.48%)</span><span>View &gt;</span></div>
+        <div class="row-between"><span class="pill on">Core List &#9662;</span><span class="pill">FX</span><span class="pill">NSE</span><span>[+] [&vellip;]</span></div>
+        <div class="row-between" style="font-size:7.5px;color:var(--wire-sub)"><span>INSTRUMENT</span><span>24H TREND</span><span>PRICE / CHG</span></div>
+        <div style="font-weight:700;font-size:8.5px;background:var(--wire-muted);padding:3px 6px">&#9662; FOREX &amp; GOLD (2) <span class="dp-tag">40dp</span></div>
+        <div class="row-wf"><div style="display:flex;gap:5px;align-items:center"><div class="circ">EU</div><div><b>EURUSD</b><br><span style="font-size:7.5px">OTC</span></div></div><span>/\/\_</span><div style="text-align:right;font-family:var(--mono)">1.0932<sup>5</sup><br>+0.42%</div></div>
+        <div class="row-wf"><div style="display:flex;gap:5px;align-items:center"><div class="circ">AU</div><div><b>XAUUSD</b><br><span style="font-size:7.5px">OTC</span></div></div><span>/\/\/</span><div style="text-align:right;font-family:var(--mono)">2,648.35<br>+0.54%</div></div>
+        <div style="font-weight:700;font-size:8.5px;background:var(--wire-muted);padding:3px 6px">&#9662; INDIA NSE (1) &middot; CLOSED</div>
+        <div class="row-wf"><div style="display:flex;gap:5px;align-items:center"><div class="circ">RE</div><div><b>RELIANCE</b><br><span style="font-size:7.5px">NSE</span></div></div><span>-----</span><div style="text-align:right;font-family:var(--mono)">&#8377;1,294.4<br>-0.31%</div></div>
+        <div class="box-fill" style="margin-top:auto;font-size:8px">Skeleton State: 64dp shimmer rows replace content on initial fetch</div>
+      </div>
+      <div class="bnav"><span class="on">Markets</span><span>Explore</span><span>Chart</span><span>Portfolio</span><span>Profile</span></div>
+    </div>
+    <p class="wf-purpose">Multi-session status strip + paper equity bar + ad-free Watchlist overview.</p>
+  </div>
+
+  <!-- 5. Watchlist Swipe & Manage -->
+  <div class="wf-card" data-group="markets">
+    <div class="wf-meta"><span class="wf-id">WF-05</span><span class="wf-dim">States: Swipe + Sheet</span></div>
+    <div class="wf-title">5. Watchlist (Swipe &amp; Manage Lists)</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="topbar"><span>WATCHLIST</span><span>[+ Add] [&vellip;]</span></div>
+      <div class="body">
+        <div style="font-size:8px;color:var(--wire-sub)">INTERACTION STATE 1: LEFT SWIPE ROW <span class="dp-tag">64&times;64dp</span></div>
+        <div style="display:grid;grid-template-columns:1fr 44px 44px 44px;border:1px solid var(--wire-dark);background:#fff;height:52px;align-items:center">
+          <div style="padding-left:6px"><b>XAUUSD</b><br><span style="font-size:8px">2,648.35</span></div>
+          <div style="height:100%;background:#e5e7eb;display:grid;place-items:center;font-size:8px">Chart</div>
+          <div style="height:100%;background:#fef3c7;display:grid;place-items:center;font-size:8px">Alert</div>
+          <div style="height:100%;background:#fee2e2;display:grid;place-items:center;font-size:8px">Del</div>
+        </div>
+        <div style="font-size:8px;color:var(--wire-sub);margin-top:6px">INTERACTION STATE 2: MANAGE LISTS SHEET</div>
+        <div class="sheet" style="height:56%">
+          <div class="handle"></div>
+          <div class="row-between"><b>Manage Watchlists</b><span class="pill on">+ New List</span></div>
+          <div class="row-wf"><span>&#9679; Core Multi-Asset (9)</span><span>[Edit]</span></div>
+          <div class="row-wf"><span>&#9675; India NSE &amp; Indices (6)</span><span>[Edit]</span></div>
+          <div class="row-wf"><span>&#9675; Scalp FX &amp; Gold (4)</span><span>[Edit]</span></div>
+          <div class="row-wf"><span>&#9675; Crypto Spot (5)</span><span>[Edit]</span></div>
+        </div>
+      </div>
+      <div class="bnav"><span class="on">Markets</span><span>Explore</span><span>Chart</span><span>Portfolio</span><span>Profile</span></div>
+    </div>
+    <p class="wf-purpose">Left-swipe reveals 3 quick actions (`Chart`, `Alert`, `Del`); selector sheet switches custom lists.</p>
+  </div>
+
+  <!-- 6. Instrument Search -->
+  <div class="wf-card" data-group="markets">
+    <div class="wf-meta"><span class="wf-id">WF-06</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">6. Instrument Search (Explore)</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="body">
+        <div class="pill" style="height:36px;width:100%;justify-content:space-between"><span>&#128269; BTC</span><span>[&times;] <span class="dp-tag">48dp</span></span></div>
+        <div style="display:flex;gap:4px;overflow:hidden"><span class="pill on">All</span><span class="pill">India NSE</span><span class="pill">FX &amp; Gold</span><span class="pill">Crypto</span></div>
+        <div style="font-size:8px;color:var(--wire-sub)">RECENT: [XAUUSD] [RELIANCE] [EURUSD]</div>
+        <div class="box">
+          <div class="row-between">
+            <div><b>BTCUSDT</b> &middot; Bitcoin / Tether</div>
+            <div style="display:flex;gap:4px;align-items:center"><span>96,420</span><span class="pill">v</span><span class="pill on">+</span></div>
+          </div>
+          <div style="margin-top:6px;padding-left:10px;border-left:2px solid var(--wire-line);display:flex;flex-direction:column;gap:4px">
+            <div class="row-between"><span>BINANCE Spot</span><span>96,420.50 [&#10003;]</span></div>
+            <div class="row-between"><span>BYBIT Perp</span><span>96,431.00 [+]</span></div>
+          </div>
+        </div>
+        <div class="row-wf"><div><b>NIFTY 50</b> <span class="dp-tag">INDEX</span><br><span style="font-size:7.5px">NSE Spot &middot; Non-tradable</span></div><div>24,182.40 [+]</div></div>
+        <div class="row-wf"><div><b>RELIANCE</b><br><span style="font-size:7.5px">NSE Equity</span></div><div>&#8377;1,294.40 [+]</div></div>
+      </div>
+      <div class="bnav"><span>Markets</span><span class="on">Explore</span><span>Chart</span><span>Portfolio</span><span>Profile</span></div>
+    </div>
+    <p class="wf-purpose">Sticky search + asset-class filters + expandable multi-venue chevron (`v`) + 1-tap `+` watchlist toggle.</p>
+  </div>
+
+  <!-- 7. Instrument Details -->
+  <div class="wf-card" data-group="markets">
+    <div class="wf-meta"><span class="wf-id">WF-07</span><span class="wf-dim">72% Sheet</span></div>
+    <div class="wf-title">7. Instrument Details Sheet</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="body" style="background:#cbd5e1">
+        <div style="opacity:0.4;padding:12px;text-align:center">[Dimmed Parent Watchlist]</div>
+        <div class="sheet" style="height:82%">
+          <div class="handle"></div>
+          <div class="row-between"><div><b>XAUUSD</b> &middot; OTC <span class="pill">LIVE</span></div><div>[&#9733;] [&times;]</div></div>
+          <div><span style="font-size:18px;font-family:var(--mono);font-weight:700">2,648.35</span> <span style="font-size:9px">+14.20 (+0.54%)</span></div>
+          <div style="font-size:7.5px;color:var(--wire-sub)">Indicative OTC Feed &middot; Tick Volume</div>
+          <div class="box" style="height:84px;display:grid;place-items:center">[120dp Trend Sparkline]</div>
+          <div style="display:flex;gap:4px"><span class="pill on">1D</span><span class="pill">1W</span><span class="pill">1M</span><span class="pill">3M</span><span class="pill">1Y</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+            <div class="box-fill">Session: Sun-Fri</div>
+            <div class="box-fill">Min: 0.01 Lot</div>
+            <div class="box-fill">Tick: 0.01</div>
+            <div class="box-fill">Vol: Tick Vol</div>
+          </div>
+          <div style="display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;margin-top:auto">
+            <div class="btn-wf out">&#128276;</div>
+            <div class="btn-wf out">Open Chart</div>
+            <div class="btn-wf">Paper Trade</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="wf-purpose">Quick-view sheet before charting: market rules, sparkline, and 1-tap Chart/Trade/Alert actions.</p>
+  </div>
+
+  <!-- 8. Full-Screen Chart Workspace (Portrait + Crosshair) -->
+  <div class="wf-card" data-group="chart">
+    <div class="wf-meta"><span class="wf-id">WF-08</span><span class="wf-dim">360 &times; 800 dp (~78% Canvas)</span></div>
+    <div class="wf-title">8. Chart Workspace (Portrait + Crosshair)</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="body" style="padding:4px 0 0 0;gap:0">
+        <div class="chart-zone" style="border:none;border-radius:0">
+          <div style="flex:1;position:relative;padding:6px 8px">
+            <div class="row-between">
+              <div><b>XAUUSD</b> <span class="pill">LIVE</span> <span class="pill">OTC</span></div>
+              <div>[&#9733;] [&#8862;] [&#9974;]</div>
+            </div>
+            <div style="font-family:var(--mono);font-size:8.5px;margin-top:2px">2,648.35 +0.54% &middot; Tick Vol 18.4K</div>
+            <div style="font-size:7.5px;color:var(--wire-sub);margin-top:2px">[v] EMA 20 2634.1 &middot; RSI(14) 61.4</div>
+            <!-- Crosshair dashed lines -->
+            <div style="position:absolute;left:55%;top:42px;bottom:18px;border-left:1px dashed #6b7280"></div>
+            <div style="position:absolute;left:0;right:0;top:46%;border-top:1px dashed #6b7280"></div>
+            <div style="position:absolute;left:22%;top:44%;font-size:8px;background:#fef3c7;padding:1px 4px;border:1px solid #f59e0b">Crosshair OHLC Swap</div>
+            <!-- Draw FAB -->
+            <div class="circ" style="position:absolute;left:8px;bottom:24px;width:30px;height:30px;border:1.5px solid var(--wire-ink)">&#9998;</div>
+            <!-- Time Axis -->
+            <div style="position:absolute;left:0;right:0;bottom:0;height:18px;border-top:1px solid var(--wire-dark);display:flex;justify-content:space-around;align-items:center;font-family:var(--mono);font-size:7.5px">
+              <span>13:30</span><span class="pill on" style="padding:1px 4px">14:30</span><span>15:30</span>
+            </div>
+          </div>
+          <div class="y-axis">
+            <span>2660</span>
+            <span style="background:#fef3c7;border:1px solid #f59e0b;padding:1px 2px">2654[+]</span>
+            <span style="background:#111827;color:#fff;padding:1px 2px">2648.3</span>
+            <span>2640</span>
+            <div style="display:flex;gap:2px;justify-content:flex-end"><span>A</span><span>L</span><span>4m</span></div>
+          </div>
+        </div>
+        <!-- Quick Interval Strip -->
+        <div style="height:32px;background:#fff;border-top:1px solid var(--wire-dark);display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:8px">
+          <span>[1/2]</span><span>1m</span><span>5m</span><span class="pill on">15m</span><span>1h</span><span>4h</span><span>[+]</span><span>[&#128367;]</span><span>[v]</span>
+        </div>
+        <!-- Action Bar -->
+        <div style="height:36px;background:var(--wire-muted);border-top:1px solid var(--wire-dark);display:flex;align-items:center;justify-content:space-around;font-size:8px;font-weight:700">
+          <span class="pill">&lt; XAU &gt;</span><span>Ind</span><span>Alert</span><span class="pill on">Trade</span><span>&bull;&bull;&bull;</span>
+        </div>
+      </div>
+      <div class="bnav"><span>Markets</span><span>Explore</span><span class="on">Chart</span><span>Portfolio</span><span>Profile</span></div>
+    </div>
+    <p class="wf-purpose">Flagship layout: ~78% canvas, thumb-zone intervals, crosshair OHLC swap + axis `+`, and 1-tap Indicators/Trade.</p>
+  </div>
+
+  <!-- 9. Chart Timeframe Selection -->
+  <div class="wf-card" data-group="chart">
+    <div class="wf-meta"><span class="wf-id">WF-09</span><span class="wf-dim">62% Sheet</span></div>
+    <div class="wf-title">9. Chart Timeframe Selection</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="body" style="background:#cbd5e1">
+        <div style="padding:18px;text-align:center;opacity:0.5">[Live Chart Above]</div>
+        <div class="sheet" style="height:72%">
+          <div class="handle"></div>
+          <div class="row-between"><b>Timeframe &amp; Date Range</b><span>[&times;]</span></div>
+          <div style="font-size:8px;color:var(--wire-sub)">DATE RANGE JUMP</div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center">
+            <div class="box">1D</div><div class="box">5D</div><div class="box">1M</div><div class="box">3M</div><div class="box">1Y</div>
+          </div>
+          <div class="box-fill" style="font-size:7.5px">Tip: Long-tap any interval to pin to Quick Strip (&#9733;)</div>
+          <div style="font-size:8px;color:var(--wire-sub)">MINUTES</div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center">
+            <div class="box">1m</div><div class="box">3m</div><div class="box">5m</div><div class="box" style="border:2px solid #111;font-weight:700">15m*</div><div class="box">30m</div>
+          </div>
+          <div style="font-size:8px;color:var(--wire-sub)">HOURS / DAYS</div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center">
+            <div class="box">1h*</div><div class="box">2h</div><div class="box">4h*</div><div class="box">1D*</div><div class="box">1W</div>
+          </div>
+          <div class="btn-wf out" style="margin-top:auto">+ Add Custom Interval <span class="dp-tag">48dp</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="wf-purpose">Date-range presets + grouped intervals + long-tap favorite pinning + custom interval builder.</p>
+  </div>
+
+  <!-- 10. Indicators Panel -->
+  <div class="wf-card" data-group="chart">
+    <div class="wf-meta"><span class="wf-id">WF-10</span><span class="wf-dim">80% Sheet</span></div>
+    <div class="wf-title">10. Indicators Panel</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="body" style="background:#cbd5e1">
+        <div class="sheet" style="height:88%">
+          <div class="handle"></div>
+          <div class="row-between"><b>Indicators</b><span>[&times;]</span></div>
+          <div class="pill" style="height:32px">&#128269; Search EMA, RSI, MACD, VWAP...</div>
+          <div style="display:flex;gap:4px"><span class="pill on">All</span><span class="pill">Overlays</span><span class="pill">Oscillators</span><span class="pill">Active (2)</span></div>
+          <div class="box row-between">
+            <div style="display:flex;gap:6px;align-items:center"><div class="box-fill" style="width:46px;height:34px;font-size:7px">[EMA SVG]</div><div><b>EMA (20)</b><br><span style="font-size:7.5px">Exponential trend filter</span></div></div>
+            <span>&#9733; [&#10003;]</span>
+          </div>
+          <div class="box row-between">
+            <div style="display:flex;gap:6px;align-items:center"><div class="box-fill" style="width:46px;height:34px;font-size:7px">[RSI SVG]</div><div><b>RSI (14)</b><br><span style="font-size:7.5px">Momentum overbought/sold</span></div></div>
+            <span>&#9733; [&#10003;]</span>
+          </div>
+          <div class="box row-between">
+            <div style="display:flex;gap:6px;align-items:center"><div class="box-fill" style="width:46px;height:34px;font-size:7px">[BB SVG]</div><div><b>Bollinger Bands</b><br><span style="font-size:7.5px">Volatility envelope (20,2)</span></div></div>
+            <span>&#9734; [+]</span>
+          </div>
+          <div class="box row-between">
+            <div style="display:flex;gap:6px;align-items:center"><div class="box-fill" style="width:46px;height:34px;font-size:7px">[MACD]</div><div><b>MACD (12,26,9)</b><br><span style="font-size:7.5px">Trend histogram</span></div></div>
+            <span>&#9734; [+]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="wf-purpose">1-tap sheet with visual preview thumbnails, plain-English intent hints, and Active config tab.</p>
+  </div>
+
+  <!-- 11. Drawing Tools Panel -->
+  <div class="wf-card" data-group="chart">
+    <div class="wf-meta"><span class="wf-id">WF-11</span><span class="wf-dim">Capsule + 75% Sheet</span></div>
+    <div class="wf-title">11. Drawing Tools (Capsule &amp; Catalog)</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="body" style="background:#fff">
+        <!-- Inline Draw Capsule on left -->
+        <div style="position:absolute;left:8px;top:36px;width:36px;border:1.5px solid #111;border-radius:18px;background:#f3f4f6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;font-size:8px">
+          <span>:::</span><span>&#9585;</span><span>&#9472;</span><span>Fib</span><span>&#9645;</span><span>R:R</span><span>&bull;&bull;&bull;</span><span>&times;</span>
+        </div>
+        <!-- Undo / Redo pill -->
+        <div class="pill" style="position:absolute;left:52px;bottom:84px">[&#8630; Undo | &#8631; Redo]</div>
+        <!-- Full Catalog Sheet preview at bottom -->
+        <div class="sheet" style="height:56%">
+          <div class="handle"></div>
+          <div class="row-between"><b>All Drawing Tools</b><span>[&times;]</span></div>
+          <div style="display:flex;gap:4px"><span class="pill on">Lines</span><span class="pill">Fib</span><span class="pill">Shapes</span><span class="pill">Risk</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center">
+            <div class="box">&#9585;<br>Trendline &#9733;</div>
+            <div class="box">&#9472;<br>H-Line &#9733;</div>
+            <div class="box">&#8801;<br>Channel</div>
+            <div class="box">Fib<br>Retrace &#9733;</div>
+            <div class="box">&#9645;<br>Zone Box</div>
+            <div class="box">R:R<br>Long/Short</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="wf-purpose">Inline expanding Draw capsule preserves candle visibility + contextual Undo/Redo + full 3-col catalog.</p>
+  </div>
+
+  <!-- 12. Chart Settings -->
+  <div class="wf-card" data-group="chart">
+    <div class="wf-meta"><span class="wf-id">WF-12</span><span class="wf-dim">85% Sheet</span></div>
+    <div class="wf-title">12. Chart Settings (7 Categories)</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="body" style="background:#cbd5e1">
+        <div class="sheet" style="height:88%">
+          <div class="handle"></div>
+          <div class="row-between"><b>Chart Settings</b><span>[&times;]</span></div>
+          <div class="row-wf"><span>1. Symbol (Candles, Session Breaks)</span><span>&gt;</span></div>
+          <div class="row-wf"><span>2. Status Line (OHLC, Vol, Legend)</span><span>&gt;</span></div>
+          <div class="row-wf"><span>3. Scales &amp; Lines (Price Tag, Timer)</span><span>&gt;</span></div>
+          <div class="row-wf"><span>4. Canvas (Gridlines, Watermark)</span><span>&gt;</span></div>
+          <div class="row-wf"><span>5. Trading (Positions, Bid/Ask Lines)</span><span>&gt;</span></div>
+          <div class="row-wf"><span>6. Alerts (Alert Lines on Chart)</span><span>&gt;</span></div>
+          <div class="row-wf"><span>7. Events (Calendar Markers)</span><span>&gt;</span></div>
+          <div class="box-fill" style="margin-top:8px;font-size:8px">Drill-down: Color swatches (34dp) + Precision &amp; Timezone pickers</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto">
+            <div class="btn-wf out">Reset</div>
+            <div class="btn-wf">Apply</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="wf-purpose">Structured 7-category chart configuration with single-level drill-down.</p>
+  </div>
+
+  <!-- 8-Landscape -->
+  <div class="wf-card wide" data-group="chart">
+    <div class="wf-meta"><span class="wf-id">WF-08L</span><span class="wf-dim">793 &times; 360 dp (Landscape Fullscreen)</span></div>
+    <div class="wf-title">8L. Chart Workspace — Adaptive Landscape Mode</div>
+    <div class="phone landscape">
+      <div class="sb"><span>11:28</span><span>XAUUSD &middot; 15m &middot; OTC &nbsp; 2,648.35 +0.54% &nbsp; [O 2642 H 2651 L 2639 C 2648]</span><span>[&#9733;] [&#8862;] [Exit]</span></div>
+      <div class="body" style="padding:0;gap:0">
+        <div class="chart-zone" style="border:none;border-radius:0">
+          <div style="flex:1;position:relative;padding:6px">
+            <!-- Horizontal fav draw bar -->
+            <div class="pill" style="gap:8px"><span>:::</span><span>&#9998;</span><span>&#9585;</span><span>&#9472;</span><span>Fib</span><span>&#9645;</span><span>R:R</span><span>&times;</span></div>
+            <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--wire-sub)">[ WIDE HORIZONTAL CANDLESTICK RUNWAY &gt;80% HEIGHT ]</div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:16px;border-top:1px solid var(--wire-dark);display:flex;justify-content:space-around;font-family:var(--mono);font-size:7.5px"><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span></div>
+          </div>
+          <div class="y-axis"><span>2660</span><span style="background:#111;color:#fff;padding:1px 2px">2648.3</span><span>2630</span><span>[A][L]</span></div>
+        </div>
+        <div style="height:36px;background:var(--wire-surface);border-top:1px solid var(--wire-dark);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:8px">
+          <div style="display:flex;gap:6px"><span class="pill on">15m</span><span class="pill">1h</span><span class="pill">4h</span><span class="pill">1d</span><span class="pill">+</span></div>
+          <div style="display:flex;gap:6px;align-items:center"><span class="pill">&lt; XAUUSD &gt;</span><span>Draw</span><span>Ind</span><span>Type</span><span class="pill on">Trade</span><span>&bull;&bull;&bull;</span><span>[Nav v]</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="wf-purpose">Landscape merges intervals + chart actions into one 48 dp bottom bar and flips Draw favorites horizontal.</p>
+  </div>
+
+  <!-- 13. Paper Trading Order Entry -->
+  <div class="wf-card" data-group="trading">
+    <div class="wf-meta"><span class="wf-id">WF-13</span><span class="wf-dim">64% Sheet + 36% Chart</span></div>
+    <div class="wf-title">13. Paper Trading Order Entry</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="body" style="padding:0;gap:0">
+        <div style="height:36%;background:#fff;padding:6px;position:relative;border-bottom:1px solid var(--wire-dark)">
+          <div style="font-size:8px;font-weight:700">Live Chart (36% Visible)</div>
+          <div style="border-top:1px dashed #16a34a;margin-top:18px;font-size:7.5px">TP 2,668.00</div>
+          <div style="border-top:1.5px solid #111;margin-top:14px;font-size:7.5px">Entry 2,648.35</div>
+          <div style="border-top:1px dashed #dc2626;margin-top:14px;font-size:7.5px">SL 2,638.00</div>
+        </div>
+        <div class="sheet" style="position:static;height:64%;border-radius:14px 14px 0 0;box-shadow:none">
+          <div class="handle"></div>
+          <div class="row-between"><b>Paper Order &middot; XAUUSD</b><span><span class="dp-tag">DEMO</span> [&times;]</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <div class="box" style="text-align:left">SELL BID<br><b>2,648.10</b></div>
+            <div class="box" style="border:2px solid #111;text-align:right">BUY ASK<br><b>2,648.35</b></div>
+          </div>
+          <div class="box-fill" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:8px"><b>Market</b><span>Limit</span><span>Stop</span></div>
+          <div class="box row-between"><span>[-]</span><b>0.10 Lots (10 oz)</b><span>[+]</span></div>
+          <div class="box-fill row-between"><span>&#9662; Exits: SL 2,638 &middot; TP 2,668</span><span>1:2.0 R</span></div>
+          <div style="font-size:7.5px;color:var(--wire-sub);display:flex;justify-content:space-between"><span>Margin: $1,324</span><span>Pip: $1.00</span><span>Avail: $94.2K</span></div>
+          <div class="btn-wf" style="margin-top:auto">Confirm Paper Buy <span class="dp-tag">52dp</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="wf-purpose">Keeps top 36% live chart with Entry/SL/TP preview lines visible while sizing paper trades.</p>
+  </div>
+
+  <!-- 14. Open Positions -->
+  <div class="wf-card" data-group="trading">
+    <div class="wf-meta"><span class="wf-id">WF-14</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">14. Open Positions (Portfolio Tab)</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="topbar"><span>PORTFOLIO</span><span class="pill">Paper USD &#9662;</span></div>
+      <div class="body">
+        <div class="box-fill"><div style="font-size:8px">TOTAL EQUITY <span class="dp-tag">DEMO</span></div><div style="font-size:15px;font-family:var(--mono);font-weight:700">$100,482.10 (+$482)</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:7.5px">
+          <div class="box">Unrlz: +$482</div><div class="box">Avail: $94.2k</div><div class="box">Used: $6.2k</div>
+        </div>
+        <div style="display:flex;gap:4px"><span class="pill on">Positions(3)</span><span class="pill">Orders(2)</span><span class="pill">History</span><span class="pill">Stats</span></div>
+        <div class="box" style="border-left:3px solid #111">
+          <div class="row-between"><b>XAUUSD &middot; BUY 0.25</b><b>+$312.50</b></div>
+          <div style="font-size:8px;color:var(--wire-sub)">2,635.85 &rarr; 2,648.35 &middot; SL 2625 / TP 2670</div>
+          <div style="display:flex;gap:4px;margin-top:6px"><span class="pill">Chart</span><span class="pill">Modify</span><span class="pill">Close</span></div>
+        </div>
+        <div class="box" style="border-left:3px solid #111">
+          <div class="row-between"><b>BTCUSDT &middot; BUY 0.15</b><b>+$169.60</b></div>
+          <div style="font-size:8px;color:var(--wire-sub)">95,290.00 &rarr; 96,420.50</div>
+          <div style="display:flex;gap:4px;margin-top:6px"><span class="pill">Chart</span><span class="pill">Modify</span><span class="pill">Close</span></div>
+        </div>
+      </div>
+      <div class="bnav"><span>Markets</span><span>Explore</span><span>Chart</span><span class="on">Portfolio</span><span>Profile</span></div>
+    </div>
+    <p class="wf-purpose">Unified Paper Equity header + actionable Position cards (`Chart`, `Modify SL/TP`, `Close`).</p>
+  </div>
+
+  <!-- 15. Orders and Trade History -->
+  <div class="wf-card" data-group="trading">
+    <div class="wf-meta"><span class="wf-id">WF-15</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">15. Orders &amp; Trade History</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="topbar"><span>PORTFOLIO</span><span class="pill">Paper USD &#9662;</span></div>
+      <div class="body">
+        <div style="display:flex;gap:4px"><span class="pill">Positions</span><span class="pill on">Orders(2)</span><span class="pill on">History</span><span class="pill">Stats</span></div>
+        <div style="font-size:8px;font-weight:700;color:var(--wire-sub)">PENDING ORDERS (2)</div>
+        <div class="box row-between">
+          <div><b>EURUSD Buy Limit</b> @ 1.0890<br><span style="font-size:7.5px">0.50 Lots &middot; GTC</span></div>
+          <div style="display:flex;gap:4px"><span class="pill">Edit</span><span class="pill">Cancel</span></div>
+        </div>
+        <div class="box row-between">
+          <div><b>RELIANCE Buy Limit</b> @ &#8377;1,275<br><span style="font-size:7.5px">20 Shares &middot; NSE Day</span></div>
+          <div style="display:flex;gap:4px"><span class="pill">Edit</span><span class="pill">Cancel</span></div>
+        </div>
+        <div style="font-size:8px;font-weight:700;color:var(--wire-sub);margin-top:4px">CLOSED HISTORY</div>
+        <div style="display:flex;gap:4px"><span class="pill on">All</span><span class="pill">Wins</span><span class="pill">FX</span><span class="pill">Crypto</span></div>
+        <div class="row-wf"><div><b>XAUUSD Short</b><br><span style="font-size:7.5px">2665 &rarr; 2646 &middot; 3h 12m</span></div><div style="text-align:right"><b>+$190.00</b><br><span style="font-size:7.5px">+2.1R</span></div></div>
+        <div class="row-wf"><div><b>ETHUSDT Long</b><br><span style="font-size:7.5px">3,420 &rarr; 3,395 &middot; 45m</span></div><div style="text-align:right"><b>-$75.00</b><br><span style="font-size:7.5px">-1.0R</span></div></div>
+      </div>
+      <div class="bnav"><span>Markets</span><span>Explore</span><span>Chart</span><span class="on">Portfolio</span><span>Profile</span></div>
+    </div>
+    <p class="wf-purpose">Manage pending Limit/Stop orders and audit closed trade R-multiples &amp; realized PnL.</p>
+  </div>
+
+  <!-- 16. Portfolio / Performance -->
+  <div class="wf-card" data-group="trading">
+    <div class="wf-meta"><span class="wf-id">WF-16</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">16. Portfolio / Performance Analytics</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="topbar"><span>PORTFOLIO</span><span class="pill">Analytics</span></div>
+      <div class="body">
+        <div style="display:flex;gap:4px"><span class="pill">Positions</span><span class="pill">Orders</span><span class="pill">History</span><span class="pill on">Stats</span></div>
+        <div class="box" style="height:130px;display:flex;flex-direction:column;justify-content:space-between">
+          <div class="row-between"><b>Equity Curve</b><span>1W 1M <b>3M</b> ALL</span></div>
+          <div style="text-align:center;color:var(--wire-sub)">[180dp Area Equity Curve SVG]</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div class="box-fill">Win Rate<br><b>62.5% (15/24)</b></div>
+          <div class="box-fill">Profit Factor<br><b>1.94</b></div>
+          <div class="box-fill">Best / Worst<br><b>+$640 / -$195</b></div>
+          <div class="box-fill">Max Drawdown<br><b>-2.84%</b></div>
+        </div>
+        <div class="box">
+          <div style="font-size:8px;font-weight:700">ASSET ALLOCATION</div>
+          <div style="height:10px;background:var(--wire-muted);border-radius:4px;overflow:hidden;display:flex;margin:6px 0"><div style="width:45%;background:#111"></div><div style="width:35%;background:#6b7280"></div><div style="width:20%;background:#9ca3af"></div></div>
+          <div style="font-size:7.5px">FX/Gold 45% &middot; Crypto 35% &middot; NSE 20%</div>
+        </div>
+      </div>
+      <div class="bnav"><span>Markets</span><span>Explore</span><span>Chart</span><span class="on">Portfolio</span><span>Profile</span></div>
+    </div>
+    <p class="wf-purpose">Visual equity curve, win-rate/drawdown scorecard, and multi-market exposure breakdown.</p>
+  </div>
+
+  <!-- 17. Alerts -->
+  <div class="wf-card" data-group="profile">
+    <div class="wf-meta"><span class="wf-id">WF-17</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">17. Alerts Manager &amp; Create Sheet</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="topbar"><span>&larr; ALERTS</span><span class="pill on">+ New Alert</span></div>
+      <div class="body">
+        <div style="display:flex;gap:4px"><span class="pill on">Active (4)</span><span class="pill">Triggered (2)</span></div>
+        <div class="box row-between"><div><b>XAUUSD</b> Crosses Above <b>2,660.00</b><br><span style="font-size:7.5px">+0.44% away &middot; Once</span></div><span>[ON]</span></div>
+        <div class="box row-between"><div><b>BTCUSDT</b> Crosses Below <b>94,500</b><br><span style="font-size:7.5px">-1.99% away &middot; Every time</span></div><span>[ON]</span></div>
+        <div class="sheet" style="height:50%">
+          <div class="handle"></div>
+          <div class="row-between"><b>Create Price Alert</b><span>[&times;]</span></div>
+          <div class="box row-between"><span>XAUUSD</span><span>Crosses Above &#9662;</span></div>
+          <div class="box row-between"><span>[-]</span><b>2,654.20 (from Crosshair +)</b><span>[+]</span></div>
+          <div class="btn-wf" style="margin-top:auto">Save Alert <span class="dp-tag">48dp</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="wf-purpose">Manage active/triggered triggers + quick Create Alert sheet pre-populated from chart crosshair.</p>
+  </div>
+
+  <!-- 18. Profile & Settings -->
+  <div class="wf-card" data-group="profile">
+    <div class="wf-meta"><span class="wf-id">WF-18</span><span class="wf-dim">360 &times; 800 dp</span></div>
+    <div class="wf-title">18. Profile, Feeds &amp; Settings</div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="topbar"><span>PROFILE &amp; SETTINGS</span><span>[?]</span></div>
+      <div class="body">
+        <div class="box row-between">
+          <div style="display:flex;gap:8px;align-items:center"><div class="circ">OM</div><div><b>Guest Trader</b><br><span style="font-size:7.5px">Demo Paper Mode &middot; Local</span></div></div>
+          <span class="pill on">Sign In</span>
+        </div>
+        <div class="row-wf"><span>&#128276; Alerts Manager</span><span>4 active &gt;</span></div>
+        <div class="row-wf"><span>&#128225; Data Sources &amp; Feed Latency</span><span>OTC / NSE &gt;</span></div>
+        <div class="row-wf"><span>&#8635; Reset Paper Account</span><span>$100,000 &gt;</span></div>
+        <div style="font-size:8px;font-weight:700;color:var(--wire-sub);margin-top:4px">PREFERENCES</div>
+        <div class="row-wf"><span>Default Launch Screen</span><span>Markets &gt;</span></div>
+        <div class="row-wf"><span>Session Timezone</span><span>IST (UTC+5:30) &gt;</span></div>
+        <div class="row-wf"><span>Keep Screen On (Chart)</span><span>[ON]</span></div>
+        <div class="row-wf"><span>Haptic Snap Feedback</span><span>[ON]</span></div>
+        <div class="row-wf"><span>Hide Nav in Landscape</span><span>[ON]</span></div>
+      </div>
+      <div class="bnav"><span>Markets</span><span>Explore</span><span>Chart</span><span>Portfolio</span><span class="on">Profile</span></div>
+    </div>
+    <p class="wf-purpose">User account, Alerts hub, Feed provenance/latency transparency, Paper balance reset, and ergonomic toggles.</p>
+  </div>
+
+</div>
+
+<script>
+function filterGroup(group, btn) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.wf-card').forEach(card => {
+    card.classList.toggle('hidden', group !== 'all' && card.dataset.group !== group);
+  });
+}
+</script>
+</body>
+</html>

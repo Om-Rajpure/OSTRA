@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSTRA — Stage 3: High-Fidelity Android Mockups (All 18 Screens)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0B0D;
+    --surface: #141416;
+    --elevated: #1E1E21;
+    --border: #283447;
+    --amber: #F5A623;
+    --gold: #FFC45C;
+    --deep-amber: #C77D12;
+    --green: #22C98B;
+    --red: #F05B68;
+    --neutral: #929AAA;
+    --text: #F5F5F5;
+    --sub: #A1A1AA;
+    --display: 'Rajdhani', sans-serif;
+    --ui: 'Inter', sans-serif;
+    --mono: 'Roboto Mono', monospace;
+    --phone-w: 360px;
+    --phone-h: 793px;
+  }
+  body.size-393 { --phone-w: 393px; --phone-h: 852px; }
+  body.size-large { --phone-w: 412px; --phone-h: 915px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #070709; color: var(--text); font-family: var(--ui); padding: 28px 20px 72px; }
+  header { max-width: 1480px; margin: 0 auto 24px; border-bottom: 1px solid var(--border); padding-bottom: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; }
+  h1 { font-family: var(--display); font-size: 28px; font-weight: 700; letter-spacing: 0.04em; }
+  .sub { font-size: 13px; color: var(--sub); margin-top: 4px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn-ctrl { background: var(--surface); border: 1px solid var(--border); color: var(--sub); padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-ctrl.on { background: var(--amber); color: #0B0B0D; border-color: var(--amber); }
+
+  .gallery { max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--phone-w) + 32px), 1fr)); gap: 26px; align-items: start; }
+  .screen-wrap { background: #101114; border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .screen-wrap.hidden { display: none; }
+  .sc-head { display: flex; justify-content: space-between; align-items: center; }
+  .sc-badge { font-family: var(--mono); font-size: 10.5px; color: var(--gold); background: rgba(245,166,35,0.14); padding: 2px 7px; border-radius: 4px; }
+  .sc-title { font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--text); }
+
+  .phone {
+    width: var(--phone-w); height: var(--phone-h); margin: 0 auto; background: var(--bg);
+    border: 2px solid #2b303c; border-radius: 30px; overflow: hidden;
+    display: flex; flex-direction: column; position: relative; box-shadow: 0 20px 54px rgba(0,0,0,0.6);
+  }
+  .sb { height: 28px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; flex-shrink: 0; }
+  .appbar { height: 48px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(40,52,71,0.48); flex-shrink: 0; }
+  .appbar-title { font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+  .content { flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; position: relative; }
+  .bnav { height: 56px; padding: 4px 4px 6px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5,1fr); align-items: center; text-align: center; flex-shrink: 0; }
+  .bi { display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--display); font-size: 11px; font-weight: 600; color: var(--sub); position: relative; }
+  .bi.on { color: var(--amber); }
+  .bi.on::before { content: ""; position: absolute; top: -4px; width: 24px; height: 2px; background: var(--amber); }
+
+  /* Reusable High-Fi Bits */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .elev { background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--elevated); border: 1px solid var(--border); color: var(--sub); }
+  .pill.on { background: var(--amber); color: #0B0B0D; border-color: var(--amber); }
+  .tag { font-family: var(--mono); font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .tag-live { background: rgba(34,201,139,0.15); color: var(--green); }
+  .tag-closed { background: rgba(146,154,170,0.15); color: var(--neutral); }
+  .tag-amber { background: rgba(245,166,35,0.14); color: var(--gold); border: 1px solid rgba(245,166,35,0.35); }
+  .cta { height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+  .cta-amber { background: var(--amber); color: #0B0B0D; }
+  .cta-buy { background: var(--green); color: #0B0B0D; }
+  .cta-out { background: var(--elevated); border: 1px solid var(--border); color: var(--text); }
+  .wl-item { height: 62px; border-bottom: 1px solid rgba(40,52,71,0.5); display: grid; grid-template-columns: 36px 1fr 54px auto; align-items: center; gap: 10px; }
+  .ico { width: 36px; height: 36px; border-radius: 50%; background: var(--elevated); border: 1px solid var(--border); display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 12.5px; color: var(--gold); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); border-radius: 20px 20px 0 0; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .set-row { height: 50px; border-bottom: 1px solid rgba(40,52,71,0.45); display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .switch { width: 44px; height: 24px; border-radius: 12px; background: var(--amber); position: relative; }
+  .switch::after { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #0B0B0D; }
+  .switch.off { background: var(--elevated); border: 1px solid var(--border); }
+  .switch.off::after { right: auto; left: 3px; background: var(--sub); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>OSTRA — HIGH-FIDELITY ANDROID MOCKUPS</h1>
+    <p class="sub">Stage 3 Complete Screen Set (18 Screens) &middot; Amber Dark (#0B0B0D / #F5A623) &middot; Illustrative Demo Data</p>
+  </div>
+  <div class="controls">
+    <button class="btn-ctrl on" onclick="setSize('std', this)">360 &times; 793 dp</button>
+    <button class="btn-ctrl" onclick="setSize('393', this)">393 &times; 852 dp</button>
+    <button class="btn-ctrl" onclick="setSize('lg', this)">412 &times; 915 dp</button>
+    <span style="width:1px;height:20px;background:var(--border);margin:0 4px"></span>
+    <button class="btn-ctrl on" onclick="filterS('all', this)">All (18)</button>
+    <button class="btn-ctrl" onclick="filterS('entry', this)">Entry (1-3)</button>
+    <button class="btn-ctrl" onclick="filterS('markets', this)">Markets (4-7)</button>
+    <button class="btn-ctrl" onclick="filterS('chart', this)">Chart (8-12)</button>
+    <button class="btn-ctrl" onclick="filterS('trade', this)">Trading (13-16)</button>
+    <button class="btn-ctrl" onclick="filterS('settings', this)">Alerts/Prof (17-18)</button>
+  </div>
+</header>
+
+<div class="gallery">
+
+  <!-- 1. SPLASH -->
+  <div class="screen-wrap" data-cat="entry">
+    <div class="sc-head"><span class="sc-title">1. Splash Screen</span><span class="sc-badge">S01</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="content" style="justify-content:center;align-items:center;text-align:center">
+        <div style="width:76px;height:76px;border-radius:20px;background:var(--surface);border:1.5px solid var(--amber);display:grid;place-items:center;margin-bottom:10px">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none"><path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="#F5A623" stroke-width="1.8"/><path d="M7.5 14L11 10L13.5 12.2L16.5 8.5" stroke="#22C98B" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div style="font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:0.18em">OSTRA</div>
+        <div style="font-family:var(--display);font-size:12px;letter-spacing:0.16em;color:var(--sub)">PRECISION MULTI-MARKET COCKPIT</div>
+        <div style="position:absolute;bottom:48px;width:120px;height:2px;background:var(--elevated);border-radius:2px;overflow:hidden"><div style="width:52%;height:100%;background:var(--amber)"></div></div>
+        <div style="position:absolute;bottom:24px;font-family:var(--mono);font-size:10.5px;color:var(--sub)">v1.0 &middot; AMBER DARK</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ONBOARDING -->
+  <div class="screen-wrap" data-cat="entry">
+    <div class="sc-head"><span class="sc-title">2. Onboarding</span><span class="sc-badge">S02</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="appbar" style="border:none"><span class="tag tag-amber">STEP 1 OF 3</span><span style="font-size:13px;color:var(--sub)">Skip</span></div>
+      <div class="content" style="justify-content:space-between">
+        <div class="card" style="height:290px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,#141416,#0B0B0D)">
+          <div class="row-between"><span class="tag tag-live">NSE IST</span><span class="tag tag-amber">FX OTC</span><span class="tag tag-live">CRYPTO 24/7</span></div>
+          <svg viewBox="0 0 280 150" width="100%" height="150">
+            <path d="M10,120 Q70,110 110,75 T200,50 T270,22" fill="none" stroke="#F5A623" stroke-width="2.5"/>
+            <path d="M10,130 Q90,125 140,95 T270,65" fill="none" stroke="#22C98B" stroke-width="1.8" stroke-dasharray="4,3"/>
+            <circle cx="270" cy="22" r="5" fill="#F5A623"/>
+          </svg>
+          <div class="row-between mono" style="font-size:12px"><span>XAUUSD 2,648.35</span><span style="color:var(--green)">+0.54%</span></div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--display);font-size:26px;font-weight:700;line-height:1.15">THREE MARKETS.<br>ONE NOCTURNAL COCKPIT.</div>
+          <p style="font-size:13.5px;color:var(--sub);margin-top:8px">Analyze Indian equities, Forex &amp; Gold, and 24/7 Crypto with honest session rules and zero ad clutter.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+          <div style="display:flex;gap:6px"><span style="width:24px;height:5px;border-radius:3px;background:var(--amber)"></span><span style="width:6px;height:5px;border-radius:3px;background:var(--border)"></span><span style="width:6px;height:5px;border-radius:3px;background:var(--border)"></span></div>
+          <div class="cta cta-amber" style="width:100%">Continue</div>
+          <span style="font-size:12.5px;color:var(--sub)">Already have an account? <strong style="color:var(--amber)">Sign In</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. LOGIN / REGISTRATION -->
+  <div class="screen-wrap" data-cat="entry">
+    <div class="sc-head"><span class="sc-title">3. Login / Registration</span><span class="sc-badge">S03</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="appbar"><span style="font-size:18px">&larr;</span><span style="font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:0.1em">OSTRA</span><span style="width:18px"></span></div>
+      <div class="content">
+        <div>
+          <div style="font-family:var(--display);font-size:24px;font-weight:700">ACCESS YOUR WORKSPACE</div>
+          <div style="font-size:13px;color:var(--sub)">Sync watchlists, price alerts &amp; paper trading history.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:3px;text-align:center;font-size:13px;font-weight:600">
+          <div style="background:var(--elevated);color:var(--amber);padding:8px;border-radius:8px">Sign In</div>
+          <div style="color:var(--sub);padding:8px">Create Account</div>
+        </div>
+        <div class="elev" style="height:48px;display:flex;align-items:center;border-color:var(--amber)">om.trader@ostra.app</div>
+        <div class="elev" style="height:48px;display:flex;align-items:center;justify-content:space-between;color:var(--sub)"><span>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span><span style="font-size:12px;color:var(--amber)">Use OTP</span></div>
+        <div class="cta cta-amber">Continue</div>
+        <div style="text-align:center;font-size:11.5px;color:var(--sub);margin:2px 0">OR CONTINUE WITH</div>
+        <div class="cta cta-out">Continue with Google</div>
+        <div class="cta" style="border:1px dashed var(--border);color:var(--gold);margin-top:auto">Continue as Guest (Demo Paper Mode)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. HOME / MARKET OVERVIEW -->
+  <div class="screen-wrap" data-cat="markets">
+    <div class="sc-head"><span class="sc-title">4. Home / Market Overview</span><span class="sc-badge">S04</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="appbar"><span class="appbar-title">MARKETS</span><div style="display:flex;gap:14px;font-size:17px"><span>&#128269;</span><span style="color:var(--amber)">&#128276;</span></div></div>
+      <div class="content" style="padding:0;gap:0">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-bottom:1px solid rgba(40,52,71,0.48)">
+          <div style="padding:8px 10px;border-right:1px solid rgba(40,52,71,0.48)"><div style="font-family:var(--display);font-size:11px;color:var(--sub)">NSE <span class="tag tag-closed" style="font-size:9px">CLS</span></div><div class="mono" style="font-size:13px;font-weight:500">24,182</div></div>
+          <div style="padding:8px 10px;border-right:1px solid rgba(40,52,71,0.48)"><div style="font-family:var(--display);font-size:11px;color:var(--sub)">XAU <span class="tag tag-live" style="font-size:9px">LIVE</span></div><div class="mono" style="font-size:13px;font-weight:500;color:var(--green)">2,648.35</div></div>
+          <div style="padding:8px 10px"><div style="font-family:var(--display);font-size:11px;color:var(--sub)">BTC <span class="tag tag-live" style="font-size:9px">24/7</span></div><div class="mono" style="font-size:13px;font-weight:500;color:var(--green)">96,420</div></div>
+        </div>
+        <div style="height:36px;padding:0 16px;border-bottom:1px solid rgba(40,52,71,0.48);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-family:var(--display);font-size:11px;color:var(--sub)">PAPER EQUITY &middot; DEMO</span>
+          <span class="mono" style="font-size:13px">$100,482.10 <span style="color:var(--green);font-size:12px">+$482</span> &rsaquo;</span>
+        </div>
+        <div style="display:flex;gap:6px;padding:8px 16px;border-bottom:1px solid rgba(40,52,71,0.48)"><span class="pill" style="border-color:var(--amber);color:var(--text);border-radius:6px">All</span><span class="pill" style="border-radius:6px">FX &amp; Gold</span><span class="pill" style="border-radius:6px">India NSE</span></div>
+        <div style="padding:6px 16px;background:rgba(20,20,22,0.55);border-bottom:1px solid rgba(40,52,71,0.48);font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--sub)">&#9662; FOREX &amp; GOLD (2)</div>
+        <div style="padding:0 16px">
+          <div class="wl-item" style="height:56px"><div class="ico" style="width:32px;height:32px">EU</div><div><div style="font-weight:600;font-size:14px">EURUSD</div><div style="font-size:12px;color:var(--sub)">OTC &middot; Euro/USD</div></div><svg width="52" height="20" viewBox="0 0 52 20"><polyline points="2,15 12,11 22,13 32,7 42,9 50,4" fill="none" stroke="#22C98B" stroke-width="1.5"/></svg><div style="text-align:right"><div class="mono" style="font-size:14px">1.0932<sup>5</sup></div><div class="mono" style="font-size:12px;color:var(--green)">+0.42%</div></div></div>
+          <div class="wl-item" style="height:56px"><div class="ico" style="width:32px;height:32px">Au</div><div><div style="font-weight:600;font-size:14px">XAUUSD</div><div style="font-size:12px;color:var(--sub)">OTC &middot; Gold Spot</div></div><svg width="52" height="20" viewBox="0 0 52 20"><polyline points="2,16 14,13 24,10 36,12 50,4" fill="none" stroke="#22C98B" stroke-width="1.5"/></svg><div style="text-align:right"><div class="mono" style="font-size:14px">2,648.35</div><div class="mono" style="font-size:12px;color:var(--green)">+0.54%</div></div></div>
+        </div>
+        <div style="padding:6px 16px;background:rgba(20,20,22,0.55);border-bottom:1px solid rgba(40,52,71,0.48);font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--sub)">&#9662; INDIA NSE (1)</div>
+        <div style="padding:0 16px">
+          <div class="wl-item" style="height:56px"><div class="ico" style="width:32px;height:32px;color:#60a5fa">RE</div><div><div style="font-weight:600;font-size:14px">RELIANCE <span class="tag tag-closed">CLOSED</span></div><div style="font-size:12px;color:var(--sub)">NSE &middot; at close</div></div><svg width="52" height="20" viewBox="0 0 52 20"><polyline points="2,7 14,9 26,13 38,11 50,15" fill="none" stroke="#929AAA" stroke-width="1.5"/></svg><div style="text-align:right"><div class="mono" style="font-size:14px;color:var(--sub)">&#8377;1,294.4</div><div class="mono" style="font-size:12px;color:var(--red)">-0.31%</div></div></div>
+        </div>
+      </div>
+      <div class="bnav"><div class="bi on"><span>&#9776;</span><span>Markets</span></div><div class="bi"><span>&#9737;</span><span>Explore</span></div><div class="bi"><span>&#9703;</span><span>Chart</span></div><div class="bi"><span>&#9635;</span><span>Portfolio</span></div><div class="bi"><span>&#9881;</span><span>Profile</span></div></div>
+    </div>
+  </div>
+
+  <!-- 5. WATCHLIST SWIPE & LISTS -->
+  <div class="screen-wrap" data-cat="markets">
+    <div class="sc-head"><span class="sc-title">5. Watchlist (Swipe + Lists)</span><span class="sc-badge">S05</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="appbar"><span class="appbar-title">WATCHLIST</span><span class="pill">+ Add</span></div>
+      <div class="content" style="padding:0">
+        <!-- Swipe row demo -->
+        <div style="display:grid;grid-template-columns:1fr 58px 58px 58px;height:64px;border-bottom:1px solid var(--border);align-items:center">
+          <div style="padding-left:14px"><div style="font-weight:600">XAUUSD</div><div class="mono" style="font-size:12px;color:var(--green)">2,648.35 +0.54%</div></div>
+          <div style="height:100%;background:var(--elevated);display:grid;place-items:center;font-size:11px;color:var(--amber)">Chart</div>
+          <div style="height:100%;background:rgba(245,166,35,0.18);display:grid;place-items:center;font-size:11px;color:var(--gold)">Alert</div>
+          <div style="height:100%;background:rgba(240,91,104,0.2);display:grid;place-items:center;font-size:11px;color:var(--red)">Del</div>
+        </div>
+        <div class="sheet" style="height:64%">
+          <div class="handle"></div>
+          <div class="row-between"><span style="font-family:var(--display);font-size:20px;font-weight:700">MANAGE WATCHLISTS</span><span class="pill on">+ New List</span></div>
+          <div class="elev row-between" style="border-color:var(--amber)"><div><strong>Core Multi-Asset</strong><div style="font-size:11.5px;color:var(--sub)">9 instruments &middot; Default</div></div><span style="color:var(--amber)">&#10003;</span></div>
+          <div class="elev row-between"><div><strong>India NSE &amp; Indices</strong><div style="font-size:11.5px;color:var(--sub)">6 instruments</div></div><span style="color:var(--sub)">Edit</span></div>
+          <div class="elev row-between"><div><strong>Scalp FX &amp; Gold</strong><div style="font-size:11.5px;color:var(--sub)">4 instruments</div></div><span style="color:var(--sub)">Edit</span></div>
+          <div class="elev row-between"><div><strong>Crypto Spot 24/7</strong><div style="font-size:11.5px;color:var(--sub)">5 instruments</div></div><span style="color:var(--sub)">Edit</span></div>
+        </div>
+      </div>
+      <div class="bnav"><div class="bi on"><span>&#9776;</span><span>Markets</span></div><div class="bi"><span>&#9737;</span><span>Explore</span></div><div class="bi"><span>&#9703;</span><span>Chart</span></div><div class="bi"><span>&#9635;</span><span>Portfolio</span></div><div class="bi"><span>&#9881;</span><span>Profile</span></div></div>
+    </div>
+  </div>
+
+  <!-- 6. INSTRUMENT SEARCH -->
+  <div class="screen-wrap" data-cat="markets">
+    <div class="sc-head"><span class="sc-title">6. Instrument Search</span><span class="sc-badge">S06</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="content" style="padding:0;gap:0">
+        <div style="padding:10px 16px;border-bottom:1px solid rgba(40,52,71,0.48)"><div style="height:44px;border-radius:8px;background:var(--elevated);border:1.5px solid var(--amber);display:flex;align-items:center;justify-content:space-between;padding:0 12px"><span>&#128269; <strong style="color:var(--amber)">BTC</strong></span><span style="color:var(--sub)">&times;</span></div></div>
+        <div style="display:flex;gap:6px;padding:8px 16px;border-bottom:1px solid rgba(40,52,71,0.48)"><span class="pill" style="border-color:var(--amber);color:var(--text);border-radius:6px">All</span><span class="pill" style="border-radius:6px">India NSE</span><span class="pill" style="border-radius:6px">FX &amp; Gold</span><span class="pill" style="border-radius:6px">Crypto</span></div>
+        <div style="padding:10px 16px;border-bottom:1px solid rgba(40,52,71,0.48)">
+          <div class="row-between">
+            <div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:32px;height:32px">&#8383;</div><div><strong style="font-size:14px"><span style="color:var(--amber)">BTC</span>USDT</strong><div style="font-size:12px;color:var(--sub)">Bitcoin / TetherUS &middot; 2 venues</div></div></div>
+            <div style="display:flex;gap:6px;align-items:center"><span class="mono" style="font-size:14px">96,420</span><span class="pill" style="padding:2px 7px;border-radius:4px">&#9652;</span></div>
+          </div>
+          <div style="margin-top:8px;margin-left:20px;padding-left:10px;border-left:2px solid var(--border);display:flex;flex-direction:column;gap:6px">
+            <div class="row-between"><span style="font-size:12px">BINANCE <span class="tag tag-live">SPOT</span></span><span class="mono" style="font-size:12px">96,420.50 <span style="color:var(--amber);margin-left:6px">&#10003;</span></span></div>
+            <div class="row-between"><span style="font-size:12px">BYBIT <span class="tag tag-amber">PERP</span></span><span class="mono" style="font-size:12px">96,431.00 <span style="color:var(--sub);margin-left:6px">+</span></span></div>
+          </div>
+        </div>
+        <div style="padding:0 16px"><div class="wl-item" style="height:56px"><div class="ico" style="width:32px;height:32px;color:#60a5fa">N50</div><div><div style="font-weight:600;font-size:14px">NIFTY 50 <span class="tag tag-closed">INDEX</span></div><div style="font-size:12px;color:var(--sub)">NSE Spot &middot; Chart &amp; Alerts only</div></div><span></span><div style="text-align:right"><div class="mono" style="font-size:14px">24,182.4</div><span style="color:var(--sub)">+</span></div></div></div>
+      </div>
+      <div class="bnav"><div class="bi"><span>&#9776;</span><span>Markets</span></div><div class="bi on"><span>&#9737;</span><span>Explore</span></div><div class="bi"><span>&#9703;</span><span>Chart</span></div><div class="bi"><span>&#9635;</span><span>Portfolio</span></div><div class="bi"><span>&#9881;</span><span>Profile</span></div></div>
+    </div>
+  </div>
+
+  <!-- 7. INSTRUMENT DETAILS -->
+  <div class="screen-wrap" data-cat="markets">
+    <div class="sc-head"><span class="sc-title">7. Instrument Details Sheet</span><span class="sc-badge">S07</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="content" style="background:rgba(11,11,13,0.85)">
+        <div class="sheet" style="height:88%">
+          <div class="handle"></div>
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:8px"><div class="ico">Au</div><div><div style="font-family:var(--display);font-size:20px;font-weight:700">XAUUSD <span class="tag tag-live">LIVE</span></div><div style="font-size:11.5px;color:var(--sub)">Gold Spot / USD &middot; Indicative OTC</div></div></div>
+            <div style="display:flex;gap:10px;font-size:17px"><span style="color:var(--gold)">&#9733;</span><span style="color:var(--sub)">&times;</span></div>
+          </div>
+          <div><div class="mono" style="font-size:28px;font-weight:600">2,648.35</div><div class="mono" style="font-size:13px;color:var(--green)">+14.20 (+0.54%) Today</div></div>
+          <div class="card" style="height:120px;padding:10px">
+            <svg viewBox="0 0 296 90" width="100%" height="95"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22C98B" stop-opacity="0.3"/><stop offset="100%" stop-color="#22C98B" stop-opacity="0"/></linearGradient></defs><path d="M0,70 L45,62 L90,68 L140,42 L195,48 L245,22 L296,15 L296,90 L0,90 Z" fill="url(#g1)"/><polyline points="0,70 45,62 90,68 140,42 195,48 245,22 296,15" fill="none" stroke="#22C98B" stroke-width="2"/></svg>
+          </div>
+          <div style="display:flex;gap:6px"><span class="pill on">1D</span><span class="pill">1W</span><span class="pill">1M</span><span class="pill">3M</span><span class="pill">1Y</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+            <div class="elev"><span style="color:var(--sub);font-size:10.5px">SESSION</span><br>Sun 22:00&ndash;Fri 22:00 UTC</div>
+            <div class="elev"><span style="color:var(--sub);font-size:10.5px">MIN LOT / STEP</span><br><span class="mono">0.01 Lots (1 oz)</span></div>
+            <div class="elev"><span style="color:var(--sub);font-size:10.5px">TICK SIZE</span><br><span class="mono">0.01 ($0.01)</span></div>
+            <div class="elev"><span style="color:var(--sub);font-size:10.5px">VOLUME TYPE</span><br><span style="color:var(--gold)">Tick Vol (OTC)</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:48px 1fr 1fr;gap:8px;margin-top:auto">
+            <div class="cta cta-out" style="color:var(--amber)">&#128276;</div>
+            <div class="cta cta-out">Open Chart</div>
+            <div class="cta cta-buy">Paper Trade</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. FULLSCREEN CHART -->
+  <div class="screen-wrap" data-cat="chart">
+    <div class="sc-head"><span class="sc-title">8. Chart Workspace</span><span class="sc-badge">S08</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div style="flex:1;position:relative;display:flex">
+        <div style="flex:1;position:relative;padding:8px 10px">
+          <div class="row-between"><div><span style="font-family:var(--display);font-size:19px;font-weight:700">XAUUSD</span> <span class="tag tag-live">LIVE</span> <span class="tag tag-amber">OTC</span></div><span style="color:var(--gold)">&#9733; &#9974;</span></div>
+          <div class="mono" style="font-size:11.5px;margin-top:2px">2,648.35 <span style="color:var(--green)">+0.54%</span> <span style="color:var(--sub)">Tick Vol 18.4K</span></div>
+          <svg viewBox="0 0 260 440" width="100%" height="84%" style="margin-top:6px">
+            <line x1="0" y1="160" x2="260" y2="160" stroke="#22C98B" stroke-dasharray="3,3"/>
+            <path d="M5,290 Q90,260 165,200 T250,155" fill="none" stroke="#F5A623" stroke-width="1.6"/>
+            <rect x="20" y="250" width="9" height="30" fill="#F05B68"/><rect x="46" y="242" width="9" height="24" fill="#22C98B"/>
+            <rect x="72" y="220" width="9" height="28" fill="#22C98B"/><rect x="98" y="228" width="9" height="16" fill="#F05B68"/>
+            <rect x="124" y="198" width="9" height="30" fill="#22C98B"/><rect x="150" y="185" width="9" height="24" fill="#22C98B"/>
+            <rect x="176" y="192" width="9" height="18" fill="#F05B68"/><rect x="202" y="168" width="9" height="26" fill="#22C98B"/>
+            <rect x="228" y="156" width="9" height="22" fill="#22C98B"/>
+          </svg>
+          <div style="position:absolute;left:10px;bottom:28px;width:40px;height:40px;border-radius:20px;background:var(--elevated);border:1px solid var(--border);display:grid;place-items:center">&#9998;</div>
+          <div class="mono" style="position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:space-around;font-size:10px;color:var(--sub)"><span>12:00</span><span>14:00</span><span>16:00</span></div>
+        </div>
+        <div style="width:62px;border-left:1px solid var(--border);padding:12px 6px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;font-family:var(--mono);font-size:10px;color:var(--sub)">
+          <span>2660</span><span style="background:var(--green);color:#0B0B0D;padding:2px 4px;border-radius:4px;font-weight:700">2648.3</span><span>2635</span><span>2620</span>
+        </div>
+      </div>
+      <div style="height:40px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;font-family:var(--display);font-size:12px;font-weight:700">
+        <span style="color:var(--sub)">1m</span><span style="color:var(--sub)">5m</span><span style="color:var(--amber);background:rgba(245,166,35,0.15);padding:3px 8px;border-radius:6px">15m</span><span style="color:var(--sub)">1h</span><span style="color:var(--sub)">4h</span><span>+</span><span>&#9662;</span>
+      </div>
+      <div style="height:44px;background:var(--surface);border-top:1px solid rgba(40,52,71,0.5);display:flex;align-items:center;justify-content:space-around;font-size:11px">
+        <span class="pill">&lsaquo; XAU &rsaquo;</span><span>Ind</span><span>Alert</span><span class="pill" style="color:var(--green);border-color:rgba(34,201,139,0.5)">Trade</span><span>&bull;&bull;&bull;</span>
+      </div>
+      <div class="bnav"><div class="bi"><span>&#9776;</span><span>Markets</span></div><div class="bi"><span>&#9737;</span><span>Explore</span></div><div class="bi on"><span>&#9703;</span><span>Chart</span></div><div class="bi"><span>&#9635;</span><span>Portfolio</span></div><div class="bi"><span>&#9881;</span><span>Profile</span></div></div>
+    </div>
+  </div>
+
+  <!-- 9. TIMEFRAME SELECTION -->
+  <div class="screen-wrap" data-cat="chart">
+    <div class="sc-head"><span class="sc-title">9. Timeframe Selection</span><span class="sc-badge">S09</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="content" style="background:rgba(11,11,13,0.85)">
+        <div class="sheet" style="height:68%">
+          <div class="handle"></div>
+          <div class="row-between"><span style="font-family:var(--display);font-size:20px;font-weight:700">TIMEFRAME &amp; RANGE</span><span style="color:var(--sub)">&times;</span></div>
+          <div style="font-family:var(--display);font-size:11px;color:var(--sub);letter-spacing:0.08em">DATE RANGE JUMP</div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-family:var(--mono);font-size:12px">
+            <div class="elev">1D</div><div class="elev">5D</div><div class="elev">1M</div><div class="elev">3M</div><div class="elev">1Y</div>
+          </div>
+          <div style="background:rgba(245,166,35,0.12);border:1px solid rgba(245,166,35,0.3);border-radius:8px;padding:7px 10px;font-size:11.5px;color:var(--gold)">Long-tap any interval to pin it to Quick Strip (&#9733;)</div>
+          <div style="font-family:var(--display);font-size:11px;color:var(--sub)">MINUTES</div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-family:var(--mono);font-size:12px">
+            <div class="elev">1m</div><div class="elev">3m</div><div class="elev">5m</div><div class="elev" style="border-color:var(--amber);color:var(--amber);font-weight:700">15m &#9733;</div><div class="elev">30m</div>
+          </div>
+          <div style="font-family:var(--display);font-size:11px;color:var(--sub)">HOURS &amp; DAYS</div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-family:var(--mono);font-size:12px">
+            <div class="elev">1h &#9733;</div><div class="elev">2h</div><div class="elev">4h &#9733;</div><div class="elev">1D &#9733;</div><div class="elev">1W</div>
+          </div>
+          <div class="cta cta-out" style="margin-top:auto">+ Add Custom Interval</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. INDICATORS PANEL -->
+  <div class="screen-wrap" data-cat="chart">
+    <div class="sc-head"><span class="sc-title">10. Indicators Panel</span><span class="sc-badge">S10</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="content">
+        <div class="sheet" style="height:88%">
+          <div class="handle"></div>
+          <div class="row-between"><span style="font-family:var(--display);font-size:20px;font-weight:700">INDICATORS</span><span style="color:var(--sub)">&times;</span></div>
+          <div class="elev" style="border-radius:24px;color:var(--sub)">&#128269; Search EMA, RSI, VWAP, MACD...</div>
+          <div style="display:flex;gap:6px"><span class="pill on">All</span><span class="pill">Overlays</span><span class="pill">Oscillators</span><span class="pill">Active (2)</span></div>
+          <div class="elev row-between" style="border-color:rgba(245,166,35,0.5)">
+            <div style="display:flex;gap:10px;align-items:center">
+              <svg width="52" height="36" viewBox="0 0 52 36" style="background:var(--bg);border-radius:6px;border:1px solid var(--border)"><polyline points="4,28 16,22 28,24 40,12 48,10" fill="none" stroke="#F5A623" stroke-width="1.8"/></svg>
+              <div><strong>EMA (20)</strong><div style="font-size:11px;color:var(--sub)">Exponential trend filter</div></div>
+            </div>
+            <span style="color:var(--amber);font-weight:700">&#9733; &#10003;</span>
+          </div>
+          <div class="elev row-between" style="border-color:rgba(245,166,35,0.5)">
+            <div style="display:flex;gap:10px;align-items:center">
+              <svg width="52" height="36" viewBox="0 0 52 36" style="background:var(--bg);border-radius:6px;border:1px solid var(--border)"><rect x="0" y="10" width="52" height="16" fill="#F5A623" fill-opacity="0.12"/><polyline points="4,24 18,16 32,20 48,10" fill="none" stroke="#FFC45C" stroke-width="1.6"/></svg>
+              <div><strong>RSI (14)</strong><div style="font-size:11px;color:var(--sub)">Momentum oscillator</div></div>
+            </div>
+            <span style="color:var(--amber);font-weight:700">&#9733; &#10003;</span>
+          </div>
+          <div class="elev row-between">
+            <div style="display:flex;gap:10px;align-items:center">
+              <svg width="52" height="36" viewBox="0 0 52 36" style="background:var(--bg);border-radius:6px;border:1px solid var(--border)"><path d="M4,18 Q26,6 48,14" fill="none" stroke="#22C98B"/><path d="M4,28 Q26,20 48,26" fill="none" stroke="#22C98B"/></svg>
+              <div><strong>Bollinger Bands</strong><div style="font-size:11px;color:var(--sub)">Volatility envelope (20, 2)</div></div>
+            </div>
+            <span style="color:var(--sub)">+</span>
+          </div>
+          <div class="elev row-between">
+            <div style="display:flex;gap:10px;align-items:center">
+              <svg width="52" height="36" viewBox="0 0 52 36" style="background:var(--bg);border-radius:6px;border:1px solid var(--border)"><rect x="8" y="16" width="5" height="10" fill="#22C98B"/><rect x="18" y="10" width="5" height="16" fill="#22C98B"/><rect x="28" y="18" width="5" height="8" fill="#F05B68"/></svg>
+              <div><strong>MACD (12, 26, 9)</strong><div style="font-size:11px;color:var(--sub)">Trend &amp; histogram</div></div>
+            </div>
+            <span style="color:var(--sub)">+</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. DRAWING TOOLS -->
+  <div class="screen-wrap" data-cat="chart">
+    <div class="sc-head"><span class="sc-title">11. Drawing Tools Panel</span><span class="sc-badge">S11</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="content">
+        <div class="sheet" style="height:78%">
+          <div class="handle"></div>
+          <div class="row-between"><span style="font-family:var(--display);font-size:20px;font-weight:700">DRAWING TOOLS</span><span style="color:var(--sub)">&times;</span></div>
+          <div style="display:flex;gap:6px"><span class="pill on">Lines</span><span class="pill">Fibonacci</span><span class="pill">Shapes</span><span class="pill">Risk</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:11.5px">
+            <div class="elev" style="border-color:var(--amber)"><div style="font-size:18px;color:var(--amber)">&#9585;</div>Trendline &#9733;</div>
+            <div class="elev"><div style="font-size:18px">&#9472;</div>H-Line &#9733;</div>
+            <div class="elev"><div style="font-size:18px">&#8801;</div>Channel</div>
+            <div class="elev"><div style="font-size:18px">Fib</div>Retrace &#9733;</div>
+            <div class="elev"><div style="font-size:18px">&#9645;</div>Zone Box</div>
+            <div class="elev"><div style="font-size:18px;color:var(--green)">R:R</div>Long Tool</div>
+            <div class="elev"><div style="font-size:18px;color:var(--red)">R:R</div>Short Tool</div>
+            <div class="elev"><div style="font-size:18px">&#128207;</div>Measure</div>
+            <div class="elev"><div style="font-size:18px">T</div>Text Note</div>
+          </div>
+          <div class="cta cta-out" style="margin-top:auto;color:var(--red)">Clear All Drawings on Chart</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. CHART SETTINGS -->
+  <div class="screen-wrap" data-cat="chart">
+    <div class="sc-head"><span class="sc-title">12. Chart Settings</span><span class="sc-badge">S12</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="content">
+        <div class="sheet" style="height:88%">
+          <div class="handle"></div>
+          <div class="row-between"><span style="font-family:var(--display);font-size:20px;font-weight:700">CHART SETTINGS</span><span style="color:var(--sub)">&times;</span></div>
+          <div class="set-row"><span>Symbol &amp; Candles</span><span style="color:var(--sub)">Bull #22C98B &rsaquo;</span></div>
+          <div class="set-row"><span>Status Line &amp; OHLC</span><span style="color:var(--sub)">Compact &rsaquo;</span></div>
+          <div class="set-row"><span>Scales &amp; Countdown</span><span style="color:var(--sub)">Auto, IST &rsaquo;</span></div>
+          <div class="set-row"><span>Canvas &amp; Gridlines</span><span style="color:var(--sub)">40% #283447 &rsaquo;</span></div>
+          <div class="set-row"><span>Trading Lines (SL/TP)</span><div class="switch"></div></div>
+          <div class="set-row"><span>Alert Lines on Chart</span><div class="switch"></div></div>
+          <div class="set-row"><span>Economic Event Markers</span><div class="switch off"></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto">
+            <div class="cta cta-out">Reset</div><div class="cta cta-amber">Apply</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. PAPER ORDER ENTRY -->
+  <div class="screen-wrap" data-cat="trade">
+    <div class="sc-head"><span class="sc-title">13. Paper Order Entry</span><span class="sc-badge">S13</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div style="height:245px;padding:8px 14px;position:relative;border-bottom:1px solid var(--border)">
+        <div class="mono" style="font-size:12px">XAUUSD &middot; 15m <span style="color:var(--green)">2,648.35</span></div>
+        <svg viewBox="0 0 320 190" width="100%" height="190">
+          <line x1="0" y1="45" x2="320" y2="45" stroke="#22C98B" stroke-dasharray="4,3"/><text x="4" y="39" fill="#22C98B" font-family="Roboto Mono" font-size="10">TP 2,668.00 (+$196)</text>
+          <line x1="0" y1="100" x2="320" y2="100" stroke="#F5A623"/><text x="4" y="94" fill="#FFC45C" font-family="Roboto Mono" font-size="10">ENTRY 2,648.35</text>
+          <line x1="0" y1="155" x2="320" y2="155" stroke="#F05B68" stroke-dasharray="4,3"/><text x="4" y="149" fill="#F05B68" font-family="Roboto Mono" font-size="10">SL 2,638.00 (-$103)</text>
+          <rect x="60" y="108" width="10" height="28" fill="#22C98B"/><rect x="110" y="96" width="10" height="22" fill="#22C98B"/><rect x="160" y="102" width="10" height="18" fill="#F05B68"/><rect x="210" y="88" width="10" height="24" fill="#22C98B"/>
+        </svg>
+      </div>
+      <div class="sheet" style="position:static;flex:1">
+        <div class="handle"></div>
+        <div class="row-between"><span style="font-family:var(--display);font-size:19px;font-weight:700">PAPER ORDER &middot; XAUUSD</span><span class="tag tag-amber">DEMO</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="elev" style="border-color:rgba(240,91,104,0.45)"><span style="font-size:10px;color:var(--red)">SELL BID</span><div class="mono" style="font-weight:600;color:var(--red)">2,648.10</div></div>
+          <div class="elev" style="background:var(--green);color:#0B0B0D;text-align:right"><span style="font-size:10px;font-weight:700">BUY ASK</span><div class="mono" style="font-weight:700">2,648.35</div></div>
+        </div>
+        <div class="elev row-between"><span>&minus;</span><span class="mono"><strong>0.10</strong> Lots (10 oz)</span><span>+</span></div>
+        <div class="elev row-between" style="font-size:12px"><span>SL: <span style="color:var(--red)">2,638.00</span></span><span>TP: <span style="color:var(--green)">2,668.00</span></span><span class="mono" style="color:var(--gold)">1:1.9 R</span></div>
+        <div class="mono row-between" style="font-size:10.5px;color:var(--sub)"><span>Margin $1,324</span><span>Pip $1.00</span><span>Avail $94.2K</span></div>
+        <div class="cta cta-buy" style="margin-top:auto">Confirm Paper Buy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14. OPEN POSITIONS -->
+  <div class="screen-wrap" data-cat="trade">
+    <div class="sc-head"><span class="sc-title">14. Open Positions</span><span class="sc-badge">S14</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="appbar"><span class="appbar-title">PORTFOLIO</span><span class="pill on">Paper USD &#9662;</span></div>
+      <div class="content" style="padding:0;gap:0">
+        <div style="padding:12px 16px;border-bottom:1px solid rgba(40,52,71,0.48)">
+          <div class="row-between"><span style="font-family:var(--display);font-size:11px;color:var(--sub)">SIMULATED EQUITY</span><span class="tag tag-amber">DEMO</span></div>
+          <div class="mono" style="font-size:24px;font-weight:600;margin-top:2px">$100,482.10</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-bottom:1px solid rgba(40,52,71,0.48);font-size:11px">
+          <div style="padding:8px 10px;border-right:1px solid rgba(40,52,71,0.48)"><span style="color:var(--sub);font-size:10px">UNREALIZED</span><div class="mono" style="color:var(--green)">+$482.10</div></div>
+          <div style="padding:8px 10px;border-right:1px solid rgba(40,52,71,0.48)"><span style="color:var(--sub);font-size:10px">AVAIL</span><div class="mono">$94,210</div></div>
+          <div style="padding:8px 10px"><span style="color:var(--sub);font-size:10px">USED</span><div class="mono">$6,272</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;border-bottom:1px solid rgba(40,52,71,0.48);font-family:var(--display);font-size:13px;font-weight:700">
+          <div style="padding:9px 0;border-bottom:2px solid var(--amber)">Positions(2)</div><div style="padding:9px 0;color:var(--sub)">Orders(2)</div><div style="padding:9px 0;color:var(--sub)">History</div><div style="padding:9px 0;color:var(--sub)">Stats</div>
+        </div>
+        <div style="padding:10px 16px;border-bottom:1px solid rgba(40,52,71,0.48);border-left:3px solid var(--green)">
+          <div class="row-between"><strong style="font-size:14px">XAUUSD <span class="tag tag-live">BUY 0.25</span></strong><strong class="mono" style="font-size:14px;color:var(--green)">+$312.50</strong></div>
+          <div class="mono" style="font-size:12px;color:var(--sub);margin:4px 0">2,635.85 &rarr; 2,648.35 &middot; SL 2,625 &middot; TP 2,670</div>
+          <div style="display:flex;gap:6px;margin-top:6px"><span class="pill" style="border-radius:6px">Chart</span><span class="pill" style="border-radius:6px">Modify</span><span class="pill" style="border-radius:6px;color:var(--red);border-color:rgba(240,91,104,0.4)">Close</span></div>
+        </div>
+        <div style="padding:10px 16px;border-bottom:1px solid rgba(40,52,71,0.48);border-left:3px solid var(--green)">
+          <div class="row-between"><strong style="font-size:14px">BTCUSDT <span class="tag tag-live">BUY 0.15</span></strong><strong class="mono" style="font-size:14px;color:var(--green)">+$169.60</strong></div>
+          <div class="mono" style="font-size:12px;color:var(--sub);margin:4px 0">95,290.00 &rarr; 96,420.50</div>
+          <div style="display:flex;gap:6px;margin-top:6px"><span class="pill" style="border-radius:6px">Chart</span><span class="pill" style="border-radius:6px">Modify</span><span class="pill" style="border-radius:6px;color:var(--red);border-color:rgba(240,91,104,0.4)">Close</span></div>
+        </div>
+      </div>
+      <div class="bnav"><div class="bi"><span>&#9776;</span><span>Markets</span></div><div class="bi"><span>&#9737;</span><span>Explore</span></div><div class="bi"><span>&#9703;</span><span>Chart</span></div><div class="bi on"><span>&#9635;</span><span>Portfolio</span></div><div class="bi"><span>&#9881;</span><span>Profile</span></div></div>
+    </div>
+  </div>
+
+  <!-- 15. ORDERS & HISTORY -->
+  <div class="screen-wrap" data-cat="trade">
+    <div class="sc-head"><span class="sc-title">15. Orders &amp; Trade History</span><span class="sc-badge">S15</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="appbar"><span class="appbar-title">PORTFOLIO</span><span class="pill">Paper USD &#9662;</span></div>
+      <div class="content" style="gap:10px">
+        <div style="display:flex;gap:6px"><span class="pill">Positions</span><span class="pill on">Orders (2)</span><span class="pill on">History</span><span class="pill">Stats</span></div>
+        <div style="font-family:var(--display);font-size:11.5px;color:var(--sub);letter-spacing:0.08em">PENDING ORDERS</div>
+        <div class="card row-between">
+          <div><strong>EURUSD Buy Limit</strong><div class="mono" style="font-size:11.5px;color:var(--sub)">@ 1.0890 &middot; 0.50 Lots</div></div>
+          <div style="display:flex;gap:6px"><span class="pill">Edit</span><span class="pill" style="color:var(--red)">Cancel</span></div>
+        </div>
+        <div class="card row-between">
+          <div><strong>RELIANCE Buy Limit</strong><div class="mono" style="font-size:11.5px;color:var(--sub)">@ &#8377;1,275.00 &middot; 20 Sh</div></div>
+          <div style="display:flex;gap:6px"><span class="pill">Edit</span><span class="pill" style="color:var(--red)">Cancel</span></div>
+        </div>
+        <div style="font-family:var(--display);font-size:11.5px;color:var(--sub);letter-spacing:0.08em;margin-top:4px">CLOSED TRADES</div>
+        <div class="set-row"><div><strong>XAUUSD Short</strong><div class="mono" style="font-size:11px;color:var(--sub)">2,665.0 &rarr; 2,646.0</div></div><div style="text-align:right"><div class="mono" style="color:var(--green)">+$190.00</div><div class="mono" style="font-size:11px;color:var(--gold)">+2.1R</div></div></div>
+        <div class="set-row"><div><strong>ETHUSDT Long</strong><div class="mono" style="font-size:11px;color:var(--sub)">3,420.0 &rarr; 3,395.0</div></div><div style="text-align:right"><div class="mono" style="color:var(--red)">-$75.00</div><div class="mono" style="font-size:11px;color:var(--sub)">-1.0R</div></div></div>
+      </div>
+      <div class="bnav"><div class="bi"><span>&#9776;</span><span>Markets</span></div><div class="bi"><span>&#9737;</span><span>Explore</span></div><div class="bi"><span>&#9703;</span><span>Chart</span></div><div class="bi on"><span>&#9635;</span><span>Portfolio</span></div><div class="bi"><span>&#9881;</span><span>Profile</span></div></div>
+    </div>
+  </div>
+
+  <!-- 16. PORTFOLIO PERFORMANCE -->
+  <div class="screen-wrap" data-cat="trade">
+    <div class="sc-head"><span class="sc-title">16. Portfolio Performance</span><span class="sc-badge">S16</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="appbar"><span class="appbar-title">PORTFOLIO</span><span class="tag tag-amber">ANALYTICS</span></div>
+      <div class="content" style="gap:10px">
+        <div style="display:flex;gap:6px"><span class="pill">Positions</span><span class="pill">Orders</span><span class="pill">History</span><span class="pill on">Stats</span></div>
+        <div class="card">
+          <div class="row-between"><strong>Equity Curve</strong><div style="display:flex;gap:6px;font-family:var(--mono);font-size:11px"><span style="color:var(--sub)">1W</span><span style="color:var(--amber)">1M</span><span style="color:var(--sub)">ALL</span></div></div>
+          <svg viewBox="0 0 296 110" width="100%" height="110" style="margin-top:8px"><defs><linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5A623" stop-opacity="0.32"/><stop offset="100%" stop-color="#F5A623" stop-opacity="0"/></linearGradient></defs><path d="M0,95 L45,86 L95,90 L145,62 L205,54 L250,30 L296,18 L296,110 L0,110 Z" fill="url(#eq)"/><polyline points="0,95 45,86 95,90 145,62 205,54 250,30 296,18" fill="none" stroke="#F5A623" stroke-width="2.2"/></svg>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="elev"><span style="font-size:11px;color:var(--sub)">WIN RATE</span><div class="mono" style="font-size:18px;font-weight:600;color:var(--green)">62.5%</div></div>
+          <div class="elev"><span style="font-size:11px;color:var(--sub)">PROFIT FACTOR</span><div class="mono" style="font-size:18px;font-weight:600;color:var(--amber)">1.94</div></div>
+          <div class="elev"><span style="font-size:11px;color:var(--sub)">BEST / WORST</span><div class="mono" style="font-size:13px"><span style="color:var(--green)">+$640</span> / <span style="color:var(--red)">-$195</span></div></div>
+          <div class="elev"><span style="font-size:11px;color:var(--sub)">MAX DRAWDOWN</span><div class="mono" style="font-size:18px;font-weight:600;color:var(--red)">-2.84%</div></div>
+        </div>
+        <div class="card">
+          <div style="font-size:11.5px;font-weight:600;margin-bottom:8px">SIMULATED EXPOSURE</div>
+          <div style="height:10px;border-radius:5px;overflow:hidden;display:flex"><div style="width:45%;background:var(--amber)"></div><div style="width:35%;background:var(--green)"></div><div style="width:20%;background:#60a5fa"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:6px"><span>FX/Gold 45%</span><span>Crypto 35%</span><span>NSE 20%</span></div>
+        </div>
+      </div>
+      <div class="bnav"><div class="bi"><span>&#9776;</span><span>Markets</span></div><div class="bi"><span>&#9737;</span><span>Explore</span></div><div class="bi"><span>&#9703;</span><span>Chart</span></div><div class="bi on"><span>&#9635;</span><span>Portfolio</span></div><div class="bi"><span>&#9881;</span><span>Profile</span></div></div>
+    </div>
+  </div>
+
+  <!-- 17. ALERTS -->
+  <div class="screen-wrap" data-cat="settings">
+    <div class="sc-head"><span class="sc-title">17. Alerts Manager</span><span class="sc-badge">S17</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="appbar"><span class="appbar-title">ALERTS</span><span class="pill on">+ New Alert</span></div>
+      <div class="content" style="gap:10px">
+        <div style="display:flex;gap:6px"><span class="pill on">Active (3)</span><span class="pill">Triggered (2)</span></div>
+        <div class="card row-between" style="border-left:3px solid var(--amber)">
+          <div><strong>XAUUSD</strong> <span style="font-size:12px;color:var(--sub)">Crosses Above</span><div class="mono" style="font-size:14px;color:var(--amber)">2,660.00 <span style="color:var(--sub);font-size:11px">(+0.44%)</span></div></div>
+          <div class="switch"></div>
+        </div>
+        <div class="card row-between" style="border-left:3px solid var(--amber)">
+          <div><strong>BTCUSDT</strong> <span style="font-size:12px;color:var(--sub)">Crosses Below</span><div class="mono" style="font-size:14px;color:var(--amber)">94,500.00 <span style="color:var(--sub);font-size:11px">(-1.99%)</span></div></div>
+          <div class="switch"></div>
+        </div>
+        <div class="sheet" style="height:46%">
+          <div class="handle"></div>
+          <div class="row-between"><span style="font-family:var(--display);font-size:19px;font-weight:700">CREATE ALERT</span><span style="color:var(--sub)">&times;</span></div>
+          <div class="elev row-between"><span>XAUUSD</span><span style="color:var(--amber)">Crosses Above &#9662;</span></div>
+          <div class="elev row-between"><span>&minus;</span><span class="mono"><strong>2,654.20</strong> (Crosshair)</span><span>+</span></div>
+          <div class="cta cta-amber" style="margin-top:auto">Create Price Alert</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 18. PROFILE & SETTINGS -->
+  <div class="screen-wrap" data-cat="settings">
+    <div class="sc-head"><span class="sc-title">18. Profile &amp; Settings</span><span class="sc-badge">S18</span></div>
+    <div class="phone">
+      <div class="sb"><span>11:28</span><span>5G 92%</span></div>
+      <div class="appbar"><span class="appbar-title">PROFILE</span><span class="tag tag-amber">DEMO MODE</span></div>
+      <div class="content" style="gap:8px">
+        <div class="card row-between">
+          <div style="display:flex;gap:10px;align-items:center"><div class="ico" style="width:42px;height:42px">OM</div><div><strong>Guest Trader</strong><div style="font-size:11.5px;color:var(--sub)">Local workspace &middot; Not synced</div></div></div>
+          <span class="pill on">Sign In</span>
+        </div>
+        <div class="set-row"><span>Alerts Manager</span><span style="color:var(--amber)">3 active &rsaquo;</span></div>
+        <div class="set-row"><span>Data Sources &amp; Latency</span><span style="color:var(--sub)">OTC / NSE &rsaquo;</span></div>
+        <div class="set-row"><span>Reset Paper Balance</span><span class="mono" style="color:var(--sub)">$100,000 &rsaquo;</span></div>
+        <div style="font-family:var(--display);font-size:11px;color:var(--sub);letter-spacing:0.08em;margin-top:6px">WORKSPACE PREFERENCES</div>
+        <div class="set-row"><span>Default Launch Screen</span><span style="color:var(--sub)">Markets &rsaquo;</span></div>
+        <div class="set-row"><span>Session Timezone</span><span class="mono" style="color:var(--sub)">IST +5:30 &rsaquo;</span></div>
+        <div class="set-row"><span>Keep Screen On (Chart)</span><div class="switch"></div></div>
+        <div class="set-row"><span>Haptic Snap Feedback</span><div class="switch"></div></div>
+        <div class="set-row" style="border:none"><span>Hide Nav in Landscape</span><div class="switch"></div></div>
+      </div>
+      <div class="bnav"><div class="bi"><span>&#9776;</span><span>Markets</span></div><div class="bi"><span>&#9737;</span><span>Explore</span></div><div class="bi"><span>&#9703;</span><span>Chart</span></div><div class="bi"><span>&#9635;</span><span>Portfolio</span></div><div class="bi on"><span>&#9881;</span><span>Profile</span></div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function setSize(sz, btn) {
+  document.body.classList.remove('size-393', 'size-large');
+  if (sz === '393') document.body.classList.add('size-393');
+  if (sz === 'lg') document.body.classList.add('size-large');
+  btn.parentElement.querySelectorAll('.btn-ctrl').forEach((b, i) => {
+    if (i < 3) b.classList.toggle('on', b === btn);
+  });
+}
+function filterS(cat, btn) {
+  const allBtns = Array.from(btn.parentElement.querySelectorAll('.btn-ctrl')).slice(3);
+  allBtns.forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.screen-wrap').forEach(el => {
+    el.classList.toggle('hidden', cat !== 'all' && el.dataset.cat !== cat);
+  });
+}
+</script>
+</body>
+</html>

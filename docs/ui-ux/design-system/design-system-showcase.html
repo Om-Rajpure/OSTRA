@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSTRA Design System — Amber Dark UI Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0B0B0D;
+    --bg-surface: #141416;
+    --bg-elevated: #1E1E21;
+    --border: #283447;
+    --amber: #F5A623;
+    --gold: #FFC45C;
+    --deep-amber: #C77D12;
+    --green: #22C98B;
+    --red: #F05B68;
+    --neutral: #929AAA;
+    --text-primary: #F5F5F5;
+    --text-secondary: #A1A1AA;
+    --text-muted: #71717A;
+    --font-display: 'Rajdhani', sans-serif;
+    --font-ui: 'Inter', sans-serif;
+    --font-mono: 'Roboto Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    line-height: 1.5;
+    padding: 32px 24px 64px;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  header.doc-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .brand-lockup { display: flex; align-items: center; gap: 14px; }
+  .logo-mark {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: linear-gradient(135deg, #1E1E21 0%, #141416 100%);
+    border: 1px solid var(--amber);
+    display: grid; place-items: center;
+  }
+  h1 { font-family: var(--font-display); font-size: 32px; font-weight: 700; letter-spacing: 0.03em; line-height: 1.1; }
+  .subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+  .demo-pill {
+    font-family: var(--font-mono); font-size: 11px; color: var(--gold);
+    background: rgba(245,166,35,0.14); border: 1px solid rgba(245,166,35,0.35);
+    padding: 6px 12px; border-radius: 999px;
+  }
+  section { margin-bottom: 44px; }
+  .section-title {
+    font-family: var(--font-display); font-size: 20px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--amber);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  /* Swatches */
+  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
+  .swatch-card {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .swatch-color { height: 56px; border-bottom: 1px solid var(--border); }
+  .swatch-info { padding: 10px 12px; }
+  .swatch-name { font-weight: 600; font-size: 13px; }
+  .swatch-hex { font-family: var(--font-mono); font-size: 12px; color: var(--amber); margin-top: 2px; }
+  .swatch-role { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; }
+
+  /* Type Scale */
+  .type-table {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .type-row {
+    display: grid; grid-template-columns: 160px 150px 1fr; gap: 16px; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid rgba(40,52,71,0.55);
+  }
+  .type-row:last-child { border-bottom: none; }
+  .type-token { font-family: var(--font-mono); font-size: 12px; color: var(--gold); }
+  .type-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary); }
+
+  /* Components Grid */
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .comp-panel {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+  }
+  .comp-label {
+    font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-secondary); margin-bottom: 14px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+  /* Buttons */
+  .btn {
+    height: 48px; padding: 0 18px; border-radius: 12px; border: none;
+    font-family: var(--font-ui); font-size: 14px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-amber { background: var(--amber); color: var(--bg-deep); }
+  .btn-amber:hover { background: var(--gold); }
+  .btn-buy { background: var(--green); color: var(--bg-deep); }
+  .btn-sell { background: var(--red); color: var(--bg-deep); }
+  .btn-secondary { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border); }
+  .btn-danger-ghost { background: rgba(240,91,104,0.14); color: var(--red); border: 1px solid rgba(240,91,104,0.4); }
+  .btn-disabled { background: var(--bg-elevated); color: var(--text-muted); cursor: not-allowed; }
+
+  /* Inputs */
+  .search-pill {
+    height: 48px; border-radius: 24px; background: var(--bg-elevated); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; padding: 0 16px; color: var(--text-secondary); font-size: 14px;
+  }
+  .search-pill.focus { border-color: var(--amber); color: var(--text-primary); }
+  .stepper {
+    height: 52px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 6px;
+  }
+  .step-btn {
+    width: 44px; height: 40px; border-radius: 8px; background: var(--bg-surface);
+    border: 1px solid var(--border); color: var(--text-primary); font-family: var(--font-mono); font-size: 18px;
+    display: grid; place-items: center;
+  }
+  .step-val { font-family: var(--font-mono); font-size: 16px; font-weight: 500; }
+  .step-unit { font-size: 12px; color: var(--text-secondary); margin-left: 4px; }
+
+  /* Badges & Chips */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 4px;
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+  }
+  .badge-live { background: rgba(34,201,139,0.15); color: var(--green); }
+  .badge-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .badge-closed { background: rgba(146,154,170,0.15); color: var(--neutral); }
+  .badge-otc { background: rgba(245,166,35,0.14); color: var(--gold); border: 1px solid rgba(245,166,35,0.35); }
+  .badge-venue { background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  .chip {
+    height: 34px; padding: 0 12px; border-radius: 8px; font-family: var(--font-display);
+    font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-secondary);
+  }
+  .chip.active { background: var(--amber); color: var(--bg-deep); border-color: var(--amber); }
+
+  /* Watchlist Row */
+  .wl-row {
+    height: 64px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px;
+    display: grid; grid-template-columns: 36px 1fr 56px auto; align-items: center; gap: 12px; padding: 0 12px;
+  }
+  .asset-icon {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--border);
+    display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--gold);
+  }
+  .mono-price { font-family: var(--font-mono); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+  .pipette { font-size: 11px; vertical-align: super; color: var(--text-secondary); margin-left: 1px; }
+  .mono-delta { font-family: var(--font-mono); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Bid/Ask Ticket */
+  .bid-ask { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: relative; }
+  .ba-btn {
+    height: 52px; border-radius: 10px; padding: 6px 12px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .ba-sell { background: rgba(240,91,104,0.16); border: 1px solid rgba(240,91,104,0.45); align-items: flex-start; }
+  .ba-buy { background: var(--green); color: var(--bg-deep); align-items: flex-end; }
+  .spread-pill {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 6px;
+    padding: 2px 6px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-primary);
+  }
+
+  /* States: Skeleton, Empty, Error */
+  .skeleton-row {
+    height: 64px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+  }
+  .skel-box { background: linear-gradient(90deg, #141416 25%, #1E1E21 50%, #141416 75%); background-size: 200% 100%; animation: shimmer 1.6s infinite; border-radius: 6px; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .empty-box {
+    border: 1px dashed var(--border); border-radius: 12px; padding: 24px 16px; text-align: center; background: var(--bg-deep);
+  }
+  .error-banner {
+    background: rgba(240,91,104,0.12); border: 1px solid rgba(240,91,104,0.4); border-radius: 10px;
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px;
+  }
+
+  /* Spacing bar */
+  .space-list { display: flex; flex-direction: column; gap: 8px; }
+  .space-item { display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 12px; }
+  .space-bar { height: 14px; background: var(--amber); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  <div class="brand-lockup">
+    <div class="logo-mark">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="#F5A623" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M8 14L11 10.5L13.5 12.5L16.5 8.5" stroke="#22C98B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>OSTRA DESIGN SYSTEM</h1>
+      <p class="subtitle">Amber Dark UI Kit &middot; 4 dp Grid &middot; Android Mobile Cockpit Tokens</p>
+    </div>
+  </div>
+  <span class="demo-pill">DESIGN VALIDATION ARTIFACT &middot; v1.0</span>
+</header>
+
+<section>
+  <h2 class="section-title">01 &middot; Color Palette</h2>
+  <div class="swatch-grid">
+    <div class="swatch-card"><div class="swatch-color" style="background:#0B0B0D"></div><div class="swatch-info"><div class="swatch-name">Deep Black</div><div class="swatch-hex">#0B0B0D</div><div class="swatch-role">Root canvas &amp; chart surface</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#141416"></div><div class="swatch-info"><div class="swatch-name">Surface</div><div class="swatch-hex">#141416</div><div class="swatch-role">Bottom nav, sheets, cards</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#1E1E21"></div><div class="swatch-info"><div class="swatch-name">Elevated Surface</div><div class="swatch-hex">#1E1E21</div><div class="swatch-role">Inputs, Draw pill, KPI tiles</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#283447"></div><div class="swatch-info"><div class="swatch-name">Border</div><div class="swatch-hex">#283447</div><div class="swatch-role">1 dp hairlines &amp; 40% chart grid</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#F5A623"></div><div class="swatch-info"><div class="swatch-name">Primary Amber</div><div class="swatch-hex">#F5A623</div><div class="swatch-role">Brand focus, alerts, active TF</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#FFC45C"></div><div class="swatch-info"><div class="swatch-name">Light Gold</div><div class="swatch-hex">#FFC45C</div><div class="swatch-role">Stars, hover, OTC/DEMO tag</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#C77D12"></div><div class="swatch-info"><div class="swatch-name">Deep Amber</div><div class="swatch-hex">#C77D12</div><div class="swatch-role">Pressed fill &amp; subtle tints</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#22C98B"></div><div class="swatch-info"><div class="swatch-name">Bullish Green</div><div class="swatch-hex">#22C98B</div><div class="swatch-role">Buy, +delta, +PnL, LIVE dot</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#F05B68"></div><div class="swatch-info"><div class="swatch-name">Bearish Red</div><div class="swatch-hex">#F05B68</div><div class="swatch-role">Sell, -delta, -PnL, errors</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#929AAA"></div><div class="swatch-info"><div class="swatch-name">Neutral Slate</div><div class="swatch-hex">#929AAA</div><div class="swatch-role">Closed moon, crosshair lines</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#F5F5F5"></div><div class="swatch-info"><div class="swatch-name">Primary Text</div><div class="swatch-hex">#F5F5F5</div><div class="swatch-role">Headings, tickers, live quotes</div></div></div>
+    <div class="swatch-card"><div class="swatch-color" style="background:#A1A1AA"></div><div class="swatch-info"><div class="swatch-name">Secondary Text</div><div class="swatch-hex">#A1A1AA</div><div class="swatch-role">Subtitles, axes, closed prices</div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">02 &middot; Typography Scale</h2>
+  <div class="type-table">
+    <div class="type-row"><span class="type-token">displayPrice</span><span class="type-meta">Roboto Mono 600 &middot; 28/34</span><span style="font-family:var(--font-mono);font-size:28px;font-weight:600;letter-spacing:-0.02em;">2,648.35 <span style="font-size:14px;color:var(--green)">+14.20 (+0.54%)</span></span></div>
+    <div class="type-row"><span class="type-token">headlineLarge</span><span class="type-meta">Rajdhani 700 &middot; 26/30</span><span style="font-family:var(--font-display);font-size:26px;font-weight:700;">MARKETS &amp; WATCHLIST</span></div>
+    <div class="type-row"><span class="type-token">headlineMedium</span><span class="type-meta">Rajdhani 700 &middot; 20/24</span><span style="font-family:var(--font-display);font-size:20px;font-weight:700;">PAPER ORDER TICKET &middot; XAUUSD</span></div>
+    <div class="type-row"><span class="type-token">titleMedium</span><span class="type-meta">Inter 600 &middot; 16/22</span><span style="font-size:16px;font-weight:600;">RELIANCE &middot; Reliance Industries Ltd</span></div>
+    <div class="type-row"><span class="type-token">priceRow</span><span class="type-meta">Roboto Mono 500 &middot; 15/20</span><span style="font-family:var(--font-mono);font-size:15px;font-weight:500;">1.0932<sup style="font-size:11px;color:var(--text-secondary)">5</sup> &nbsp;&bull;&nbsp; ₹1,294.40 &nbsp;&bull;&nbsp; 96,420.50</span></div>
+    <div class="type-row"><span class="type-token">bodyLarge</span><span class="type-meta">Inter 400 &middot; 15/22</span><span style="font-size:15px;">Keep screen awake while viewing active charts</span></div>
+    <div class="type-row"><span class="type-token">bodyMedium</span><span class="type-meta">Inter 400 &middot; 13/18</span><span style="font-size:13px;color:var(--text-secondary);">Indicative OTC Feed &middot; Tick Volume only (Sun 22:00&ndash;Fri 22:00 UTC)</span></div>
+    <div class="type-row"><span class="type-token">deltaMono</span><span class="type-meta">Roboto Mono 500 &middot; 12.5/16</span><span style="font-family:var(--font-mono);font-size:12.5px;color:var(--green)">O 2642.10 &nbsp;H 2651.80 &nbsp;L 2639.40 &nbsp;C 2648.35</span></div>
+    <div class="type-row"><span class="type-token">overline / navLabel</span><span class="type-meta">Rajdhani 700/600 &middot; 11/14</span><span style="font-family:var(--font-display);font-size:11.5px;font-weight:700;letter-spacing:0.08em;color:var(--text-secondary)">INDIA NSE / BSE &nbsp;&bull;&nbsp; FOREX &amp; GOLD &nbsp;&bull;&nbsp; CRYPTO 24/7</span></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">03 &middot; Core Components &amp; States</h2>
+  <div class="comp-grid">
+    <div class="comp-panel">
+      <div class="comp-label">Buttons (48 dp / 52 dp Height)</div>
+      <div class="stack">
+        <div class="row">
+          <button class="btn btn-amber" style="flex:1">Create Alert</button>
+          <button class="btn btn-secondary" style="flex:1">Cancel</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-buy" style="flex:1">Buy 0.10 Lots</button>
+          <button class="btn btn-sell" style="flex:1">Sell 0.10 Lots</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-danger-ghost" style="flex:1">Close Position</button>
+          <button class="btn btn-disabled" style="flex:1">Market Closed</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-panel">
+      <div class="comp-label">Inputs, Steppers &amp; Bid/Ask Split</div>
+      <div class="stack">
+        <div class="search-pill focus">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#F5A623" stroke-width="2"/><path d="M20 20L16.5 16.5" stroke="#F5A623" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Search NSE, Forex, Gold, Crypto...</span>
+        </div>
+        <div class="stepper">
+          <button class="step-btn">&minus;</button>
+          <div><span class="step-val">0.25</span><span class="step-unit">Lots (25 oz)</span></div>
+          <button class="step-btn">+</button>
+        </div>
+        <div class="bid-ask">
+          <div class="ba-btn ba-sell"><span style="font-size:10px;color:var(--red);font-weight:700">SELL BID</span><span style="font-family:var(--font-mono);font-size:15px;font-weight:600;color:var(--red)">2,648.10</span></div>
+          <div class="ba-btn ba-buy"><span style="font-size:10px;font-weight:700">BUY ASK</span><span style="font-family:var(--font-mono);font-size:15px;font-weight:600">2,648.35</span></div>
+          <span class="spread-pill">0.25</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-panel">
+      <div class="comp-label">Session Badges, Chips &amp; Watchlist Row</div>
+      <div class="stack">
+        <div class="row">
+          <span class="badge badge-live">LIVE</span>
+          <span class="badge badge-closed">&#9790; CLOSED</span>
+          <span class="badge badge-otc">INDICATIVE OTC</span>
+          <span class="badge badge-venue">NSE</span>
+        </div>
+        <div class="row">
+          <span class="chip">1m</span>
+          <span class="chip">5m</span>
+          <span class="chip active">15m</span>
+          <span class="chip">1h</span>
+          <span class="chip">4h</span>
+          <span class="chip">1d</span>
+        </div>
+        <div class="wl-row">
+          <div class="asset-icon">EU</div>
+          <div>
+            <div style="font-weight:600;font-size:14px">EURUSD <span class="badge badge-venue" style="font-size:9.5px;padding:1px 5px">OTC</span></div>
+            <div style="font-size:11.5px;color:var(--text-secondary)">Euro / US Dollar</div>
+          </div>
+          <svg width="56" height="24" viewBox="0 0 56 24"><polyline points="2,18 10,14 18,16 26,10 34,12 44,5 54,7" fill="none" stroke="#22C98B" stroke-width="1.75" stroke-linecap="round"/></svg>
+          <div>
+            <div class="mono-price">1.0932<span class="pipette">5</span></div>
+            <div class="mono-delta" style="color:var(--green)">+0.42%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-panel">
+      <div class="comp-label">Skeleton, Empty &amp; Error States</div>
+      <div class="stack">
+        <div class="skeleton-row">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="skel-box" style="width:36px;height:36px;border-radius:50%"></div>
+            <div><div class="skel-box" style="width:74px;height:12px;margin-bottom:6px"></div><div class="skel-box" style="width:110px;height:10px"></div></div>
+          </div>
+          <div class="skel-box" style="width:68px;height:18px"></div>
+        </div>
+        <div class="empty-box">
+          <div style="font-size:14px;font-weight:600">No Active Price Alerts</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">Long-press any chart price and tap + to set an alert.</div>
+        </div>
+        <div class="error-banner">
+          <span style="color:var(--red)"><strong>Feed Delayed:</strong> Showing last NSE close (15:30 IST).</span>
+          <span style="color:var(--amber);font-weight:600;cursor:pointer">Retry</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">04 &middot; 4 dp Spacing Scale</h2>
+  <div class="comp-panel">
+    <div class="space-list">
+      <div class="space-item"><span style="width:90px">space-xxs</span><span style="width:48px;color:var(--text-secondary)">2 dp</span><div class="space-bar" style="width:4px"></div></div>
+      <div class="space-item"><span style="width:90px">space-xs</span><span style="width:48px;color:var(--text-secondary)">4 dp</span><div class="space-bar" style="width:12px"></div></div>
+      <div class="space-item"><span style="width:90px">space-sm</span><span style="width:48px;color:var(--text-secondary)">8 dp</span><div class="space-bar" style="width:24px"></div></div>
+      <div class="space-item"><span style="width:90px">space-md</span><span style="width:48px;color:var(--text-secondary)">12 dp</span><div class="space-bar" style="width:36px"></div></div>
+      <div class="space-item"><span style="width:90px">space-lg</span><span style="width:48px;color:var(--text-secondary)">16 dp</span><div class="space-bar" style="width:48px"></div></div>
+      <div class="space-item"><span style="width:90px">space-xl</span><span style="width:48px;color:var(--text-secondary)">20 dp</span><div class="space-bar" style="width:60px"></div></div>
+      <div class="space-item"><span style="width:90px">space-2xl</span><span style="width:48px;color:var(--text-secondary)">24 dp</span><div class="space-bar" style="width:72px"></div></div>
+      <div class="space-item"><span style="width:90px">space-3xl</span><span style="width:48px;color:var(--text-secondary)">32 dp</span><div class="space-bar" style="width:96px"></div></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,179 @@
+import { Instrument } from '../../../../packages/contracts/types';
+
+export interface SearchModalOptions {
+  instruments: { inst: Instrument; source: string; dataState: any; defaultPrice: number }[];
+  onSelect: (instrumentMeta: any) => void;
+}
+
+export class SymbolSearchModal {
+  private container: HTMLDivElement;
+  private input: HTMLInputElement;
+  private resultsList: HTMLDivElement;
+  private activeCategory: string = 'ALL';
+  private selectedIndex: number = 0;
+  private filteredItems: any[] = [];
+  private options: SearchModalOptions;
+  private isOpen: boolean = false;
+
+  constructor(options: SearchModalOptions) {
+    this.options = options;
+    this.container = document.createElement('div');
+    this.container.id = 'ostraSearchModal';
+    this.container.className = 'ostra-modal-overlay';
+    this.container.style.display = 'none';
+
+    this.container.innerHTML = `
+      <div class="ostra-modal-card">
+        <div class="ostra-modal-header">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="symbolSearchInput" placeholder="Search symbol, company, or asset..." autocomplete="off" />
+            <span class="search-kbd-hint">ESC</span>
+          </div>
+          <div class="category-pills">
+            <button class="cat-pill active" data-cat="ALL">All</button>
+            <button class="cat-pill" data-cat="CRYPTO">Crypto</button>
+            <button class="cat-pill" data-cat="EQUITY">Stocks</button>
+            <button class="cat-pill" data-cat="COMMODITY">Commodities</button>
+            <button class="cat-pill" data-cat="FOREX">Forex</button>
+            <button class="cat-pill" data-cat="INDEX">Indices</button>
+          </div>
+        </div>
+        <div class="ostra-modal-results" id="searchResultsList"></div>
+        <div class="ostra-modal-footer">
+          <span>Navigate with <kbd>↑</kbd> <kbd>↓</kbd></span>
+          <span>Select <kbd>↵ Enter</kbd></span>
+          <span>Close <kbd>Esc</kbd></span>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(this.container);
+
+    this.input = this.container.querySelector('#symbolSearchInput') as HTMLInputElement;
+    this.resultsList = this.container.querySelector('#searchResultsList') as HTMLDivElement;
+
+    this.setupListeners();
+  }
+
+  private setupListeners() {
+    // Backdrop click
+    this.container.addEventListener('click', (e) => {
+      if (e.target === this.container) this.close();
+    });
+
+    // Input search
+    this.input.addEventListener('input', () => {
+      this.filter();
+    });
+
+    // Category pills
+    const pills = this.container.querySelectorAll('.cat-pill');
+    pills.forEach((p) => {
+      p.addEventListener('click', () => {
+        pills.forEach((el) => el.classList.remove('active'));
+        p.classList.add('active');
+        this.activeCategory = p.getAttribute('data-cat') || 'ALL';
+        this.filter();
+      });
+    });
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (!this.isOpen) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          this.open();
+        }
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        this.close();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.selectedIndex = Math.min(this.filteredItems.length - 1, this.selectedIndex + 1);
+        this.renderResults();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.selectedIndex = Math.max(0, this.selectedIndex - 1);
+        this.renderResults();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (this.filteredItems[this.selectedIndex]) {
+          this.options.onSelect(this.filteredItems[this.selectedIndex]);
+          this.close();
+        }
+      }
+    });
+  }
+
+  public open() {
+    this.isOpen = true;
+    this.container.style.display = 'flex';
+    this.input.value = '';
+    this.selectedIndex = 0;
+    this.filter();
+    setTimeout(() => this.input.focus(), 50);
+  }
+
+  public close() {
+    this.isOpen = false;
+    this.container.style.display = 'none';
+  }
+
+  private filter() {
+    const q = this.input.value.trim().toLowerCase();
+    this.filteredItems = this.options.instruments.filter((item) => {
+      const matchCat = this.activeCategory === 'ALL' || item.inst.asset_class === this.activeCategory;
+      const matchQuery =
+        !q ||
+        item.inst.symbol.toLowerCase().includes(q) ||
+        item.inst.display_name.toLowerCase().includes(q) ||
+        item.inst.venue.toLowerCase().includes(q);
+      return matchCat && matchQuery;
+    });
+
+    this.selectedIndex = 0;
+    this.renderResults();
+  }
+
+  private renderResults() {
+    this.resultsList.innerHTML = '';
+    if (this.filteredItems.length === 0) {
+      this.resultsList.innerHTML = `<div class="search-empty">No instruments found matching criteria.</div>`;
+      return;
+    }
+
+    this.filteredItems.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = `search-item ${idx === this.selectedIndex ? 'selected' : ''}`;
+      const isLive = item.dataState === 'LIVE';
+      const badgeClass = isLive ? 'badge-live' : 'badge-sim';
+
+      div.innerHTML = `
+        <div class="search-item-left">
+          <div class="search-symbol">${item.inst.symbol}</div>
+          <div class="search-name">${item.inst.display_name}</div>
+        </div>
+        <div class="search-item-right">
+          <span class="search-badge ${badgeClass}">${item.dataState}</span>
+          <span class="search-venue">${item.inst.venue}</span>
+        </div>
+      `;
+
+      div.addEventListener('click', () => {
+        this.options.onSelect(item);
+        this.close();
+      });
+
+      this.resultsList.appendChild(div);
+    });
+
+    // Ensure selected item is scrolled into view
+    const selectedEl = this.resultsList.children[this.selectedIndex] as HTMLElement;
+    if (selectedEl) {
+      selectedEl.scrollIntoView({ block: 'nearest' });
+    }
+  }
+}

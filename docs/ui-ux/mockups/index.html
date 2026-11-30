@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSTRA — UI/UX Visual Deliverables Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body { background:#0B0B0D; color:#F5F5F5; font-family:'Inter',sans-serif; padding:42px 24px; max-width:1040px; margin:0 auto; }
+  h1 { font-family:'Rajdhani',sans-serif; font-size:34px; font-weight:700; letter-spacing:0.04em; color:#F5A623; }
+  p.lead { color:#A1A1AA; margin:8px 0 28px; font-size:15px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+  a.card { text-decoration:none; color:inherit; background:#141416; border:1px solid #283447; border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:8px; transition:border-color .15s, transform .15s; }
+  a.card:hover { border-color:#F5A623; transform:translateY(-2px); }
+  .tag { font-family:'Roboto Mono',monospace; font-size:11px; color:#FFC45C; }
+  .title { font-family:'Rajdhani',sans-serif; font-size:21px; font-weight:700; }
+  .desc { font-size:13px; color:#A1A1AA; line-height:1.5; }
+</style>
+</head>
+<body>
+  <h1>OSTRA &mdash; UI/UX DESIGN &amp; PROTOTYPE SUITE</h1>
+  <p class="lead">Pre-implementation visual package for review and approval &middot; Amber Dark (#0B0B0D / #F5A623) &middot; Illustrative Demo Data</p>
+  <div class="cards">
+    <a class="card" href="before-after-comparison.html" style="border-color:#22C98B">
+      <span class="tag" style="color:#22C98B">v1 &rarr; v2 REFINEMENT</span>
+      <span class="title">Before vs. After Comparison &rarr;</span>
+      <span class="desc">Side-by-side visual &amp; typography diff across Markets, Explore, Watchlist, Chart, Details, Paper Trading, and Portfolio (archived v1 preserved).</span>
+    </a>
+    <a class="card" href="../prototype/index.html" style="border-color:#F5A623;background:linear-gradient(155deg,#1E1E21,#141416)">
+      <span class="tag">STAGE 5 &middot; REFINED v2</span>
+      <span class="title">Interactive Android Prototype &rarr;</span>
+      <span class="desc">Refined terminal density (360 / 393 / 412 dp + Landscape): switch markets, scrub crosshair, toggle EMA/RSI, draw lines, and simulate paper trades.</span>
+    </a>
+    <a class="card" href="chart-workspace-variations.html">
+      <span class="tag">STAGE 4 &middot; FLAGSHIP</span>
+      <span class="title">Chart Workspace Variations &rarr;</span>
+      <span class="desc">High-fidelity Forex/XAUUSD (OTC), Crypto (Crosshair + RSI), India NSE (Closed + Draw Capsule), Order Split, and Landscape modes.</span>
+    </a>
+    <a class="card" href="screens-all-high-fidelity.html">
+      <span class="tag">STAGE 3 &middot; 18 SCREENS</span>
+      <span class="title">High-Fidelity Screen Mockups &rarr;</span>
+      <span class="desc">Complete 18-screen Android suite with 360&times;793 dp and 412&times;900 dp viewport switcher.</span>
+    </a>
+    <a class="card" href="../wireframes/wireframes-gallery.html">
+      <span class="tag">STAGE 2 &middot; BLUEPRINTS</span>
+      <span class="title">Low-Fidelity Wireframe Gallery &rarr;</span>
+      <span class="desc">Greyscale structural wireframes for all 18 screens + swipe/sheet/landscape states with dp dimension callouts.</span>
+    </a>
+    <a class="card" href="../design-system/design-system-showcase.html">
+      <span class="tag">STAGE 6 &middot; UI KIT</span>
+      <span class="title">Amber Dark Design System &rarr;</span>
+      <span class="desc">Color tokens, Rajdhani/Inter/Roboto Mono scale, 4 dp spacing, buttons, inputs, skeletons, empty &amp; error states.</span>
+    </a>
+  </div>
+</body>
+</html>

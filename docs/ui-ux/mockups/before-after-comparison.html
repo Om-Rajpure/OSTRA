@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSTRA — Before vs. After Visual Refinement (v1 → v2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0B0B0D; --surface:#141416; --elev:#1E1E21; --border:#283447; --hair:rgba(40,52,71,0.48);
+    --amber:#F5A623; --gold:#FFC45C; --green:#22C98B; --red:#F05B68; --text:#F5F5F5; --sub:#A1A1AA;
+    --disp:'Rajdhani',sans-serif; --ui:'Inter',sans-serif; --mono:'Roboto Mono',monospace;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#060608; color:var(--text); font-family:var(--ui); padding:28px 20px 64px; max-width:1360px; margin:0 auto; }
+  header { border-bottom:1px solid var(--border); padding-bottom:18px; margin-bottom:28px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:14px; }
+  h1 { font-family:var(--disp); font-size:26px; font-weight:700; letter-spacing:0.03em; color:var(--amber); }
+  .lead { font-size:13px; color:var(--sub); margin-top:4px; }
+  .nav-links { display:flex; gap:8px; flex-wrap:wrap; }
+  .nlink { background:var(--elev); border:1px solid var(--border); color:var(--text); text-decoration:none; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; }
+  .nlink.on { background:var(--amber); color:#0B0B0D; border-color:var(--amber); }
+
+  .summary-table { width:100%; border-collapse:collapse; margin-bottom:32px; background:var(--surface); border:1px solid var(--border); font-size:12.5px; }
+  .summary-table th, .summary-table td { padding:10px 12px; border-bottom:1px solid var(--hair); text-align:left; }
+  .summary-table th { font-family:var(--disp); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--amber); background:#101114; }
+  .mono { font-family:var(--mono); font-variant-numeric:tabular-nums; }
+
+  .pair-block { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:26px; }
+  .pair-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:14px; border-bottom:1px solid var(--hair); padding-bottom:10px; }
+  .pair-title { font-family:var(--disp); font-size:19px; font-weight:700; }
+  .pair-diff { font-size:12px; color:var(--sub); }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:18px; }
+  .side-label { font-family:var(--mono); font-size:11px; margin-bottom:8px; display:flex; justify-content:space-between; }
+  .lbl-v1 { color:var(--red); } .lbl-v2 { color:var(--green); }
+
+  .mock-box { background:var(--bg); border:1px solid #2b313e; border-radius:14px; overflow:hidden; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>OSTRA — BEFORE (v1) vs. AFTER (v2 REFINED) COMPARISON</h1>
+    <p class="lead">Audit of Typography Scale (sp), Container Density (dp), Hairline Hierarchy &amp; Terminal Discipline across all 7 Priority Screens</p>
+  </div>
+  <div class="nav-links">
+    <a class="nlink" href="../archive-v1/prototype/index.html">Open Archived v1 Prototype</a>
+    <a class="nlink on" href="../prototype/index.html">Open Refined v2 Prototype &rarr;</a>
+  </div>
+</header>
+
+<table class="summary-table">
+  <thead>
+    <tr><th>Refinement Dimension</th><th>Before (v1 Baseline)</th><th>After (v2 Refined Terminal)</th><th>Terminal Impact</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Top App Bar &amp; Screen Title</strong></td><td class="mono">52 dp bar &middot; 25–26 sp Rajdhani</td><td class="mono">48 dp bar &middot; 20 sp Rajdhani Bold</td><td>Removes oversized banner feel; saves 4 dp vertical space per screen</td></tr>
+    <tr><td><strong>Arbitrary / Fractional Fonts</strong></td><td class="mono">9.5, 10.5, 11.5, 12.5, 13.5, 19, 25 px</td><td class="mono">Strict integer scale: 10, 11, 12, 14, 18, 20, 24 sp</td><td>100% deterministic Jetpack Compose <code>TextUnit.Sp</code> mapping</td></tr>
+    <tr><td><strong>Markets / Watchlist Density</strong></td><td>3 separate session cards + equity box + 64 dp rows</td><td>Single hairline 3-col telemetry strip + flat equity bar + 56 dp rows</td><td>Fits ~2 more instruments above the fold on 360&times;793 dp</td></tr>
+    <tr><td><strong>Explore / Search Containers</strong></td><td>Every search result wrapped in a 12 px padded bordered card</td><td>Full-bleed 50 dp rows separated by 1 dp <code>#283447</code> hairlines</td><td>Eliminates stacked-box clutter; improves scan speed</td></tr>
+    <tr><td><strong>Portfolio Telemetry &amp; Tabs</strong></td><td>4 separate KPI boxes + orange pill sub-tabs</td><td>Single 2&times;3 hairline telemetry grid + underline tabs (2 dp Amber bar)</td><td>Amber reserved for active focus instead of competing pills</td></tr>
+    <tr><td><strong>Chart Workspace Vertical Split</strong></td><td class="mono">40 dp TF + 46 dp Action + 64 dp Nav (150 dp chrome)</td><td class="mono">36 dp TF + 44 dp Action + 56 dp Nav (136 dp chrome)</td><td>Reclaims +14 dp vertical chart height (~80% portrait canvas)</td></tr>
+    <tr><td><strong>Chart Trade Button</strong></td><td>Muddy red-to-green gradient pill</td><td>Sharp split button (Sell red tint | 1 dp divider | Buy green tint)</td><td>Cleaner directional contrast without decorative gradients</td></tr>
+  </tbody>
+</table>
+
+<!-- 1 & 3. HOME / MARKETS & WATCHLIST -->
+<div class="pair-block">
+  <div class="pair-head">
+    <span class="pair-title">1 &amp; 3. Home / Markets &amp; Watchlist</span>
+    <span class="pair-diff">Replaced 4 stacked bordered boxes with 1 hairline telemetry strip + flat 56 dp full-bleed rows</span>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="side-label"><span class="lbl-v1">BEFORE (v1): 52 dp bar, 25 sp title, 4 stacked boxes, orange pills</span><span>64 dp rows</span></div>
+      <div class="mock-box" style="padding-bottom:10px">
+        <div style="height:52px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--hair)"><span style="font-family:var(--disp);font-size:25px;font-weight:700">MARKETS</span><span>&#128269; &#128276;</span></div>
+        <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px"><div style="font-size:11px;color:var(--sub)">INDIA NSE</div><div class="mono">24,182</div></div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px"><div style="font-size:11px;color:var(--sub)">FX/GOLD</div><div class="mono" style="color:var(--green)">2,648.35</div></div>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px"><div style="font-size:11px;color:var(--sub)">CRYPTO</div><div class="mono" style="color:var(--green)">96,420</div></div>
+          </div>
+          <div style="background:var(--elev);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;justify-content:space-between"><span>PAPER EQUITY $100,482</span><span style="color:var(--amber)">Portfolio &rsaquo;</span></div>
+          <div style="display:flex;gap:6px"><span style="background:var(--amber);color:#0B0B0D;padding:5px 11px;border-radius:999px;font-weight:600">All</span><span style="background:var(--elev);border:1px solid var(--border);padding:5px 11px;border-radius:999px">FX &amp; Gold</span></div>
+          <div style="height:64px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--hair)"><span><strong>XAUUSD</strong><br><span style="color:var(--sub);font-size:11px">OTC &middot; Gold</span></span><span class="mono" style="font-size:15px">2,648.35<br><span style="color:var(--green);font-size:12px">+0.54%</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="side-label"><span class="lbl-v2">AFTER (v2): 48 dp bar, 20 sp title, hairline strip, selective amber</span><span>56 dp rows</span></div>
+      <div class="mock-box">
+        <div style="height:48px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--hair)"><span style="font-family:var(--disp);font-size:20px;font-weight:700">MARKETS</span><span>&#128269; <span style="color:var(--amber)">&#128276;</span></span></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-bottom:1px solid var(--hair)">
+          <div style="padding:8px 10px;border-right:1px solid var(--hair)"><div style="font-family:var(--disp);font-size:11px;color:var(--sub)">NSE <span style="font-family:var(--mono);font-size:10px">CLS</span></div><div class="mono" style="font-size:13px">24,182</div></div>
+          <div style="padding:8px 10px;border-right:1px solid var(--hair)"><div style="font-family:var(--disp);font-size:11px;color:var(--sub)">XAU <span style="color:var(--green);font-family:var(--mono);font-size:10px">LIVE</span></div><div class="mono" style="font-size:13px;color:var(--green)">2,648.35</div></div>
+          <div style="padding:8px 10px"><div style="font-family:var(--disp);font-size:11px;color:var(--sub)">BTC <span style="color:var(--green);font-family:var(--mono);font-size:10px">24/7</span></div><div class="mono" style="font-size:13px;color:var(--green)">96,420</div></div>
+        </div>
+        <div style="height:36px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--hair)"><span style="font-family:var(--disp);font-size:11px;color:var(--sub)">PAPER EQUITY &middot; DEMO</span><span class="mono" style="font-size:13px">$100,482.10 <span style="color:var(--green)">+$482</span> &rsaquo;</span></div>
+        <div style="padding:8px 16px;display:flex;gap:6px;border-bottom:1px solid var(--hair)"><span style="background:var(--elev);border:1px solid var(--amber);padding:4px 10px;border-radius:6px;font-weight:600">All</span><span style="background:var(--elev);border:1px solid var(--border);color:var(--sub);padding:4px 10px;border-radius:6px">FX &amp; Gold</span><span style="background:var(--elev);border:1px solid var(--border);color:var(--sub);padding:4px 10px;border-radius:6px">India NSE</span></div>
+        <div style="height:56px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--hair)"><span><strong>XAUUSD</strong><br><span style="color:var(--sub);font-size:12px">OTC &middot; Gold Spot</span></span><span class="mono" style="text-align:right;font-size:14px">2,648.35<br><span style="color:var(--green);font-size:12px">+0.54%</span></span></div>
+        <div style="height:56px;padding:0 16px;display:flex;justify-content:space-between;align-items:center"><span><strong>EURUSD</strong><br><span style="color:var(--sub);font-size:12px">OTC &middot; Euro/USD</span></span><span class="mono" style="text-align:right;font-size:14px">1.0932<sup style="font-size:10px;color:var(--sub)">5</sup><br><span style="color:var(--green);font-size:12px">+0.42%</span></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. EXPLORE -->
+<div class="pair-block">
+  <div class="pair-head">
+    <span class="pair-title">2. Explore &amp; Instrument Search</span>
+    <span class="pair-diff">Removed per-row bordered cards; tightened search input to 44 dp (8 dp radius) + full-bleed hairline rows</span>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="side-label"><span class="lbl-v1">BEFORE (v1): Bubble search pill + card-wrapped search rows</span><span>12 px card padding</span></div>
+      <div class="mock-box" style="padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+        <div style="height:46px;border-radius:24px;background:var(--elev);border:1px solid var(--border);padding:0 14px;display:flex;align-items:center;color:var(--sub)">Search ticker...</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between"><span><strong>BTCUSDT</strong><br><span style="font-size:11.5px;color:var(--sub)">Bitcoin / TetherUS</span></span><span class="mono">96,420.50 [+]</span></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between"><span><strong>RELIANCE</strong><br><span style="font-size:11.5px;color:var(--sub)">Reliance Industries</span></span><span class="mono">&#8377;1,294.40 [+]</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="side-label"><span class="lbl-v2">AFTER (v2): Sharp 8 dp search input + hairline-divided rows</span><span>50 dp rows</span></div>
+      <div class="mock-box">
+        <div style="padding:10px 16px;border-bottom:1px solid var(--hair)"><div style="height:44px;border-radius:8px;background:var(--elev);border:1px solid var(--border);padding:0 12px;display:flex;align-items:center;color:var(--sub)">Search ticker, pair, or NSE equity...</div></div>
+        <div style="height:50px;padding:0 16px;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;align-items:center"><span><strong>BTCUSDT</strong> <span style="font-size:12px;color:var(--sub)">BINANCE</span></span><span class="mono" style="font-size:14px">96,420.50 <span style="border:1px solid var(--amber);padding:2px 6px;border-radius:4px;font-size:11px">&#10003;</span></span></div>
+        <div style="height:50px;padding:0 16px;display:flex;justify-content:space-between;align-items:center"><span><strong>RELIANCE</strong> <span style="font-size:12px;color:var(--sub)">NSE</span></span><span class="mono" style="font-size:14px">&#8377;1,294.40 <span style="border:1px solid var(--border);padding:2px 6px;border-radius:4px;font-size:11px">+</span></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4, 5, 6, 7 SUMMARY PLATES -->
+<div class="pair-block">
+  <div class="pair-head">
+    <span class="pair-title">4, 5, 6 &amp; 7. Chart Workspace, Instrument Details, Paper Order &amp; Portfolio</span>
+    <span class="pair-diff">Unified hairline grids, 36/44/56 dp chart chrome, 24 sp hero mono prices, and sharp SELL | BUY split</span>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="side-label"><span class="lbl-v1">BEFORE (v1): Portfolio 4 stacked boxes + orange pill tabs</span><span>150 dp chart chrome</span></div>
+      <div class="mock-box" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px"><div style="font-size:11px;color:var(--sub)">PAPER EQUITY</div><div class="mono" style="font-size:26px">$100,482.10</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><div style="background:var(--elev);border:1px solid var(--border);border-radius:10px;padding:8px">AVAIL</div><div style="background:var(--elev);border:1px solid var(--border);border-radius:10px;padding:8px">USED</div><div style="background:var(--elev);border:1px solid var(--border);border-radius:10px;padding:8px">REALIZED</div></div>
+        <div style="display:flex;gap:6px"><span style="background:var(--amber);color:#0B0B0D;padding:4px 10px;border-radius:999px;font-weight:600">Positions</span><span style="background:var(--elev);padding:4px 10px;border-radius:999px">Orders</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="side-label"><span class="lbl-v2">AFTER (v2): 2&times;3 hairline KPI grid + underline tabs + 136 dp chart chrome</span><span>+14 dp chart canvas</span></div>
+      <div class="mock-box">
+        <div style="padding:10px 16px;border-bottom:1px solid var(--hair)"><div style="font-family:var(--disp);font-size:11px;color:var(--sub)">SIMULATED EQUITY</div><div class="mono" style="font-size:24px;font-weight:600">$100,482.10</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-bottom:1px solid var(--hair);font-size:11px">
+          <div style="padding:7px 10px;border-right:1px solid var(--hair)"><span style="color:var(--sub)">UNRLZ</span><div class="mono" style="color:var(--green)">+$482.10</div></div>
+          <div style="padding:7px 10px;border-right:1px solid var(--hair)"><span style="color:var(--sub)">AVAIL</span><div class="mono">$94,210</div></div>
+          <div style="padding:7px 10px"><span style="color:var(--sub)">USED</span><div class="mono">$6,272</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;border-bottom:1px solid var(--hair);font-family:var(--disp);font-size:13px;font-weight:700">
+          <div style="padding:9px 0;border-bottom:2px solid var(--amber)">Positions</div>
+          <div style="padding:9px 0;color:var(--sub)">Orders</div>
+          <div style="padding:9px 0;color:var(--sub)">History</div>
+          <div style="padding:9px 0;color:var(--sub)">Analytics</div>
+        </div>
+        <div style="padding:8px 16px;display:flex;justify-content:space-between;align-items:center">
+          <span><strong>XAUUSD</strong> <span style="color:var(--green);font-size:11px">BUY 0.25</span></span>
+          <span class="mono" style="color:var(--green);font-size:14px">+$312.50</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
