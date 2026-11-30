@@ -895,7 +895,7 @@ export class OstraChartEngine {
     ctx.font = 'bold 10px Roboto Mono, monospace';
     const textWidth = ctx.measureText(text).width;
 
-    ctx.fillStyle = 'rgba(20, 20, 22, 0.88)';
+    ctx.fillStyle = this.isDarkTheme ? 'rgba(20, 20, 22, 0.88)' : 'rgba(255, 255, 255, 0.92)';
     ctx.fillRect(badgeX - textWidth - 18, badgeY, textWidth + 18, 22);
     ctx.strokeStyle = badgeColor;
     ctx.lineWidth = 1;

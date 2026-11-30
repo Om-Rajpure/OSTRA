@@ -5,12 +5,12 @@
   --bg-secondary: #141416;
   --bg-surface: #141416;
   --bg-elevated: #1E1E21;
-  --bg-hover: rgba(255, 255, 255, 0.05);
-  --border-hairline: #283447;
-  --border-subtle: rgba(40, 52, 71, 0.6);
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.04);
   --text-primary: #F5F5F5;
   --text-secondary: #A1A1AA;
-  --text-muted: #929AAA;
+  --text-muted: #71717A;
   --color-amber: #F5A623;
   --color-amber-hover: #FFC45C;
   --color-amber-bg: rgba(245, 166, 35, 0.12);
@@ -19,22 +19,23 @@
   --color-bearish: #F05B68;
   --color-bearish-bg: rgba(240, 91, 104, 0.12);
   --focus-ring: #F5A623;
-  --chart-grid: rgba(40, 52, 71, 0.45);
-  --chart-crosshair: #929AAA;
-  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.5);
-  --shadow-dropdown: 0 12px 32px rgba(0, 0, 0, 0.7);
+  --chart-grid: rgba(255, 255, 255, 0.04);
+  --chart-crosshair: #71717A;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-dropdown: 0 16px 36px rgba(0, 0, 0, 0.65);
   --hero-glow: radial-gradient(circle at 50% 0%, rgba(245, 166, 35, 0.15) 0%, transparent 70%);
 
   /* Dimensions */
-  --left-toolbar-width: 46px;
-  --right-rail-width: 44px;
+  --header-height: 44px;
+  --subtoolbar-height: 42px;
+  --left-toolbar-width: 48px;
   --right-panel-width: 320px;
-  --top-toolbar-height: 48px;
+  --bottom-cockpit-height: 220px;
 
   /* Typography */
-  --font-display: 'Rajdhani', -apple-system, sans-serif;
+  --font-display: 'Rajdhani', sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Roboto Mono', 'SF Mono', Consolas, monospace;
+  --font-mono: 'Roboto Mono', monospace;
 }
 
 [data-theme="light"] {
@@ -42,23 +43,35 @@
   --bg-secondary: #EEF0F3;
   --bg-surface: #FFFFFF;
   --bg-elevated: #FFFFFF;
-  --bg-hover: rgba(0, 0, 0, 0.04);
-  --border-hairline: #E2E6EB;
-  --border-subtle: rgba(226, 230, 235, 0.8);
-  --text-primary: #20242B;
-  --text-secondary: #68717D;
-  --text-muted: #929AA5;
-  --color-amber: #C47719;
-  --color-amber-hover: #A96012;
-  --color-amber-bg: rgba(196, 119, 25, 0.10);
-  --color-bullish: #16865C;
-  --color-bullish-bg: rgba(22, 134, 92, 0.10);
-  --color-bearish: #D94B50;
-  --color-bearish-bg: rgba(217, 75, 80, 0.10);
-  --focus-ring: #D99A3D;
-  --chart-grid: rgba(226, 230, 235, 0.75);
-  --chart-crosshair: #68717D;
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
-  --shadow-dropdown: 0 12px 28px rgba(0, 0, 0, 0.12);
-  --hero-glow: radial-gradient(circle at 50% 0%, rgba(196, 119, 25, 0.08) 0%, transparent 70%);
+  --bg-hover: rgba(0, 0, 0, 0.05);
+  --border-hairline: #E4E4E7;
+  --border-subtle: #F4F4F5;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --color-amber: #F5A623;
+  --color-amber-hover: #FFC45C;
+  --color-amber-bg: rgba(245, 166, 35, 0.12);
+  --color-bullish: #22C98B;
+  --color-bullish-bg: rgba(34, 201, 139, 0.10);
+  --color-bearish: #F05B68;
+  --color-bearish-bg: rgba(240, 91, 104, 0.10);
+  --focus-ring: #F5A623;
+  --chart-grid: rgba(0, 0, 0, 0.04);
+  --chart-crosshair: #71717A;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-dropdown: 0 12px 28px rgba(0, 0, 0, 0.15);
+  --hero-glow: radial-gradient(circle at 50% 0%, rgba(245, 166, 35, 0.08) 0%, transparent 70%);
+
+  /* Dimensions */
+  --header-height: 44px;
+  --subtoolbar-height: 42px;
+  --left-toolbar-width: 48px;
+  --right-panel-width: 320px;
+  --bottom-cockpit-height: 220px;
+
+  /* Typography */
+  --font-display: 'Rajdhani', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Roboto Mono', monospace;
 }

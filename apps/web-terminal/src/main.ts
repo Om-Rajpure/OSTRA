@@ -5,6 +5,7 @@ import { paperTradingStore, Position, PaperOrder, TradeHistoryItem } from './sta
 import { SymbolSearchModal } from './components/search_modal';
 import { IndicatorsModal } from './components/indicators_modal';
 import { OrderDialog } from './components/order_dialog';
+import { Icons, getInstrumentBadge } from './components/icons';
 
 export interface InstrumentMeta {
   inst: Instrument;
@@ -18,7 +19,7 @@ const instrumentsCatalog: InstrumentMeta[] = [
   {
     inst: {
       instrument_id: "BINANCE:BTCUSDT",
-      symbol: "BTCUSD",
+      symbol: "BTCUSDT",
       display_name: "Bitcoin / Tether USD",
       asset_class: "CRYPTO",
       venue: "BINANCE",
@@ -39,7 +40,7 @@ const instrumentsCatalog: InstrumentMeta[] = [
   {
     inst: {
       instrument_id: "BINANCE:ETHUSDT",
-      symbol: "ETHUSD",
+      symbol: "ETHUSDT",
       display_name: "Ethereum / Tether USD",
       asset_class: "CRYPTO",
       venue: "BINANCE",
@@ -60,7 +61,7 @@ const instrumentsCatalog: InstrumentMeta[] = [
   {
     inst: {
       instrument_id: "BYBIT:BTCUSDT",
-      symbol: "BYBIT:BTC",
+      symbol: "BTCUSDT",
       display_name: "Bitcoin Spot Bybit",
       asset_class: "CRYPTO",
       venue: "BYBIT",
@@ -144,7 +145,7 @@ const instrumentsCatalog: InstrumentMeta[] = [
   {
     inst: {
       instrument_id: "NSE:NIFTY50",
-      symbol: "NIFTY 50",
+      symbol: "NIFTY50",
       display_name: "NIFTY 50 Benchmark Index",
       asset_class: "INDEX",
       venue: "NSE",
@@ -187,8 +188,10 @@ const instrumentsCatalog: InstrumentMeta[] = [
 
 class OstraTerminalApp {
   private activeMeta: InstrumentMeta = instrumentsCatalog[0];
-  private activeTimeframe: string = '1m';
+  private activeTimeframe: string = '15m';
   private isDarkTheme: boolean = true;
+  private isLeftDockOpen: boolean = true;
+  private isCockpitOpen: boolean = true;
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private engine: OstraChartEngine;
@@ -200,7 +203,7 @@ class OstraTerminalApp {
 
   // Polling handle
   private pollIntervalHandle: any = null;
-  private activeCockpitTab: 'POSITIONS' | 'ORDERS' | 'HISTORY' = 'POSITIONS';
+  private activeCockpitTab: 'POSITIONS' | 'ORDERS' | 'HISTORY' | 'BLOTTER' = 'POSITIONS';
 
   constructor() {
     this.canvas = document.getElementById('chartCanvas') as HTMLCanvasElement;
@@ -210,8 +213,10 @@ class OstraTerminalApp {
     this.engine = new OstraChartEngine(this.activeMeta.inst, 800, 600, this.isDarkTheme);
     this.engine.setInstrument(this.activeMeta.inst, this.activeMeta.source, this.activeMeta.dataState);
 
+    this.initSVGIcons();
     this.initModals();
-    this.setupTopToolbar();
+    this.setupPrimaryHeader();
+    this.setupSubToolbar();
     this.setupLeftDock();
     this.setupCanvasInteractions();
     this.setupWatchlist();
@@ -230,6 +235,70 @@ class OstraTerminalApp {
     });
     this.updateCockpitWallets();
     this.renderCockpitContent();
+    this.selectInstrument(this.activeMeta);
+  }
+
+  /**
+   * Inject all centralized, handcrafted SVG vector icons (Zero Emojis)
+   */
+  private initSVGIcons() {
+    // Primary Header
+    const setHtml = (id: string, html: string) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    };
+
+    setHtml('brandmarkSlot', Icons.brandmark(20));
+    setHtml('moreChevronSlot', Icons.chevronDown(10));
+    setHtml('searchIconSlot', Icons.search(14));
+    setHtml('headerAlertsBtn', Icons.bell(16));
+    setHtml('headerSettingsBtn', Icons.settings(16));
+    setHtml('headerProfileBtn', Icons.user(16));
+
+    // Sub-Toolbar
+    setHtml('toggleLeftDockBtn', Icons.dockToggle(16));
+    setHtml('pillChevronSlot', Icons.chevronDown(10));
+    setHtml('favoriteToggleBtn', Icons.star(14));
+    setHtml('styleCandleBtn', Icons.candlestick(16));
+    setHtml('styleLineBtn', Icons.line(16));
+    setHtml('styleAreaBtn', Icons.area(16));
+    setHtml('styleBarsBtn', Icons.bars(16));
+    setHtml('fxIconSlot', Icons.indicators(14));
+    setHtml('gridLayoutBtn', Icons.grid(16));
+    setHtml('undoBtn', Icons.undo(16));
+    setHtml('redoBtn', Icons.redo(16));
+    setHtml('fullscreenBtn', Icons.fullscreen(16));
+    setHtml('snapshotBtn', Icons.camera(16));
+    setHtml('themeIconSlot', Icons.sun(14));
+    setHtml('themeChevronSlot', Icons.chevronDown(10));
+    setHtml('gamepadIconSlot', Icons.paperTrade(15));
+
+    // Left Drawing Dock
+    setHtml('toolPointer', Icons.cursor(18));
+    setHtml('toolCrosshair', Icons.crosshair(18));
+    setHtml('toolTrendline', Icons.trendline(18));
+    setHtml('toolRay', Icons.ray(18));
+    setHtml('toolHorizontal', Icons.horizontalLine(18));
+    setHtml('toolVertical', Icons.verticalLine(18));
+    setHtml('toolChannel', Icons.parallelChannel(18));
+    setHtml('toolFibonacci', Icons.fibonacci(18));
+    setHtml('toolRectangle', Icons.rectangle(18));
+    setHtml('toolText', Icons.text(18));
+    setHtml('toolRuler', Icons.ruler(18));
+    setHtml('toolMagnet', Icons.magnet(18));
+    setHtml('toolLock', Icons.lock(18));
+    setHtml('toolEye', Icons.eye(18));
+    setHtml('toolTrash', Icons.trash(18));
+
+    // Bottom Cockpit
+    setHtml('usdChevronSlot', Icons.chevronDown(10));
+    setHtml('inrChevronSlot', Icons.chevronDown(10));
+    setHtml('toggleCockpitBtn', Icons.chevronDown(14));
+
+    // Right Panel
+    setHtml('wlDropdownChevronSlot', Icons.chevronDown(10));
+    setHtml('addWatchlistBtn', Icons.plus(16));
+    setHtml('watchlistOptionsBtn', Icons.moreHorizontal(16));
   }
 
   private initModals() {
@@ -245,6 +314,10 @@ class OstraTerminalApp {
       onChange: (key) => {
         this.engine.toggleIndicator(key);
         this.engine.render(this.ctx);
+        const rsiItem = document.getElementById('hudRsiItem');
+        if (rsiItem) {
+          rsiItem.style.display = this.engine.indicators.showRSI ? 'flex' : 'none';
+        }
       },
     });
 
@@ -252,64 +325,136 @@ class OstraTerminalApp {
       instrument: this.activeMeta.inst,
       currentPrice: this.activeMeta.defaultPrice,
       onOrderPlaced: (msg) => {
-        // Notification
         console.log('[ORDER PLACED]', msg);
       },
     });
 
-    document.getElementById('activeSymbolTrigger')!.addEventListener('click', () => {
+    // Global Search Trigger
+    document.getElementById('globalSearchTrigger')?.addEventListener('click', () => {
       this.searchModal.open();
     });
 
-    document.getElementById('indicatorsBtn')!.addEventListener('click', () => {
+    // Symbol Selector Pill Trigger
+    document.getElementById('activeSymbolSelectorPill')?.addEventListener('click', (e) => {
+      // Don't open if clicked favorite button
+      const target = e.target as HTMLElement;
+      if (target.closest('#favoriteToggleBtn')) return;
+      this.searchModal.open();
+    });
+
+    // Indicators Trigger
+    document.getElementById('indicatorsBtn')?.addEventListener('click', () => {
       this.indicatorsModal.open();
     });
 
-    document.getElementById('quickTradeBtn')!.addEventListener('click', () => {
+    // Paper Trade Trigger
+    document.getElementById('paperTradeCtaBtn')?.addEventListener('click', () => {
       const candles = this.engine.getCandles();
       const latestPrice = candles.length > 0 ? candles[candles.length - 1].close : this.activeMeta.defaultPrice;
       this.orderDialog.open(this.activeMeta.inst, latestPrice);
     });
+
+    // Global Hotkey (Ctrl + K)
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        this.searchModal.open();
+      }
+    });
   }
 
-  private setupTopToolbar() {
+  private setupPrimaryHeader() {
+    // Favorite toggle button
+    let isFav = false;
+    const favBtn = document.getElementById('favoriteToggleBtn');
+    favBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isFav = !isFav;
+      favBtn.innerHTML = Icons.star(14, isFav);
+    });
+  }
+
+  private setupSubToolbar() {
+    // Left Dock Toggle
+    const dockBtn = document.getElementById('toggleLeftDockBtn');
+    dockBtn?.addEventListener('click', () => {
+      this.isLeftDockOpen = !this.isLeftDockOpen;
+      const dock = document.getElementById('leftDrawingDock');
+      if (dock) {
+        dock.classList.toggle('collapsed', !this.isLeftDockOpen);
+      }
+      setTimeout(() => this.resizeCanvas(), 200);
+    });
+
     // Timeframes
     const tfGroup = document.getElementById('timeframeGroup')!;
-    tfGroup.querySelectorAll('.tf-btn').forEach((btn) => {
+    tfGroup.querySelectorAll('.tf-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
-        tfGroup.querySelectorAll('.tf-btn').forEach((b) => b.classList.remove('active'));
+        tfGroup.querySelectorAll('.tf-pill').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        this.activeTimeframe = btn.getAttribute('data-tf') || '1m';
+        this.activeTimeframe = btn.getAttribute('data-tf') || '15m';
         this.loadMarketData();
       });
     });
 
     // Chart Styles
     const styleGroup = document.getElementById('chartStyleGroup')!;
-    styleGroup.querySelectorAll('.style-btn').forEach((btn) => {
+    styleGroup.querySelectorAll('.style-pill-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        styleGroup.querySelectorAll('.style-btn').forEach((b) => b.classList.remove('active'));
+        styleGroup.querySelectorAll('.style-pill-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         const style = btn.getAttribute('data-style') as ChartStyle;
-        this.engine.setChartStyle(style);
-        this.engine.render(this.ctx);
+        if (style) {
+          this.engine.setChartStyle(style);
+          this.engine.render(this.ctx);
+        }
       });
+    });
+
+    // Toolbar Utility Buttons
+    document.getElementById('undoBtn')?.addEventListener('click', () => {
+      // Undo drawing functionality
+      const drawings = (this.engine as any).drawings;
+      if (drawings && drawings.length > 0) {
+        drawings.pop();
+        this.engine.render(this.ctx);
+      }
+    });
+
+    document.getElementById('redoBtn')?.addEventListener('click', () => {
+      // Redo hook
+    });
+
+    document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('snapshotBtn')?.addEventListener('click', () => {
+      const dataUrl = this.canvas.toDataURL('image/png');
+      const w = window.open('about:blank');
+      const img = new Image();
+      img.src = dataUrl;
+      w?.document.write(img.outerHTML);
     });
   }
 
   private setupLeftDock() {
-    const leftDock = document.getElementById('leftDockToolbar')!;
-    leftDock.querySelectorAll('.tool-btn[data-tool]').forEach((btn) => {
+    const leftDock = document.getElementById('leftDrawingDock')!;
+    leftDock.querySelectorAll('.drawing-tool-btn[data-tool]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        leftDock.querySelectorAll('.tool-btn').forEach((b) => b.classList.remove('active'));
+        leftDock.querySelectorAll('.drawing-tool-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         const tool = btn.getAttribute('data-tool') || 'CROSSHAIR';
         this.engine.activeTool = tool;
-        this.canvas.style.cursor = tool === 'CROSSHAIR' ? 'crosshair' : 'crosshair';
+        this.canvas.style.cursor = tool === 'POINTER' ? 'default' : 'crosshair';
       });
     });
 
-    document.getElementById('clearDrawingsBtn')!.addEventListener('click', () => {
+    document.getElementById('toolTrash')?.addEventListener('click', () => {
       if (confirm('Clear all drawings on this instrument?')) {
         this.engine.clearAllDrawings();
         this.engine.render(this.ctx);
@@ -381,84 +526,121 @@ class OstraTerminalApp {
     }
 
     const prec = this.activeMeta.inst.precision;
-    document.getElementById('valO')!.innerText = targetCandle.open.toFixed(prec);
-    document.getElementById('valH')!.innerText = targetCandle.high.toFixed(prec);
-    document.getElementById('valL')!.innerText = targetCandle.low.toFixed(prec);
-    document.getElementById('valC')!.innerText = targetCandle.close.toFixed(prec);
+    const setT = (id: string, text: string) => {
+      const el = document.getElementById(id);
+      if (el) el.innerText = text;
+    };
+
+    setT('hudValO', targetCandle.open.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec }));
+    setT('hudValH', targetCandle.high.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec }));
+    setT('hudValL', targetCandle.low.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec }));
+    setT('hudValC', targetCandle.close.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec }));
 
     const delta = targetCandle.close - targetCandle.open;
     const deltaPct = (delta / targetCandle.open) * 100.0;
     const sign = delta >= 0 ? '+' : '';
     const color = delta >= 0 ? 'var(--color-bullish)' : 'var(--color-bearish)';
 
-    const deltaEl = document.getElementById('valDelta')!;
-    deltaEl.innerText = `${sign}${delta.toFixed(prec)} (${sign}${deltaPct.toFixed(2)}%)`;
-    deltaEl.style.color = color;
+    const deltaEl = document.getElementById('hudValDelta');
+    if (deltaEl) {
+      deltaEl.innerText = `${sign}${delta.toFixed(prec)} (${sign}${deltaPct.toFixed(2)}%)`;
+      deltaEl.style.color = color;
+    }
+
+    setT('hudVolVal', targetCandle.volume.toFixed(2));
   }
 
   private setupWatchlist() {
-    const wlContainer = document.getElementById('watchlistContainer')!;
+    const wlContainer = document.getElementById('watchlistScrollContainer');
+    if (!wlContainer) return;
     wlContainer.innerHTML = '';
 
     instrumentsCatalog.forEach((meta) => {
-      const div = document.createElement('div');
-      div.className = `wl-item ${meta.inst.symbol === this.activeMeta.inst.symbol ? 'active' : ''}`;
+      const row = document.createElement('div');
+      row.className = `wl-row-item ${meta.inst.symbol === this.activeMeta.inst.symbol ? 'active' : ''}`;
+      row.dataset.symbol = meta.inst.symbol;
+
       const curr = meta.inst.currency === 'INR' ? '₹' : '$';
       const isLive = meta.dataState === 'LIVE';
+      const isUp = meta.defaultPrice >= (meta.defaultPrice * 0.99); // sample sign
+      const chgColor = isUp ? 'var(--color-bullish)' : 'var(--color-bearish)';
 
-      div.innerHTML = `
-        <div>
-          <div class="sym">${meta.inst.symbol}</div>
-          <div style="font-size:10px; color:var(--text-muted);">${meta.inst.venue} · ${meta.dataState}</div>
+      row.innerHTML = `
+        <div class="wl-identity-cell">
+          ${getInstrumentBadge(meta.inst.symbol, 22)}
+          <div>
+            <div class="wl-symbol-name">${meta.inst.symbol}</div>
+            <div class="wl-venue-name">${meta.inst.venue.split('/')[0].trim()} · ${meta.inst.asset_class}</div>
+          </div>
         </div>
-        <div>
-          <div class="price">${curr}${meta.defaultPrice.toFixed(meta.inst.precision)}</div>
-          <div style="font-size:10px; color:${isLive ? 'var(--color-bullish)' : 'var(--color-amber)'}; text-align:right;">
-            ${isLive ? '● LIVE' : '○ SIM'}
+        <div class="wl-numbers-cell">
+          <div class="wl-price-val">${curr}${meta.defaultPrice.toLocaleString(undefined, { minimumFractionDigits: meta.inst.precision, maximumFractionDigits: meta.inst.precision })}</div>
+          <div class="wl-change-val" style="color:${isLive ? chgColor : 'var(--text-muted)'};">
+            ${isLive ? '+0.15%' : '<span class="hud-data-pill pill-sim" style="font-size:9px; padding:1px 4px;">SIM</span>'}
           </div>
         </div>
       `;
 
-      div.addEventListener('click', () => {
+      row.addEventListener('click', () => {
         this.selectInstrument(meta);
       });
 
-      wlContainer.appendChild(div);
+      wlContainer.appendChild(row);
     });
-
-    document.getElementById('wlCountLabel')!.innerText = `${instrumentsCatalog.length} TICKERS`;
   }
 
   public selectInstrument(meta: InstrumentMeta) {
     this.activeMeta = meta;
 
-    // Update active highlight in watchlist
-    document.querySelectorAll('.wl-item').forEach((el) => el.classList.remove('active'));
-    document.querySelectorAll('.wl-item').forEach((el) => {
-      if (el.querySelector('.sym')?.textContent === meta.inst.symbol) {
-        el.classList.add('active');
-      }
+    // Highlight active in Watchlist
+    document.querySelectorAll('.wl-row-item').forEach((el) => {
+      el.classList.toggle('active', (el as HTMLElement).dataset.symbol === meta.inst.symbol);
     });
 
-    // Update Top App Bar
-    document.getElementById('topSymbolLabel')!.innerText = meta.inst.symbol;
-    document.getElementById('topVenueLabel')!.innerText = meta.inst.venue;
-    const dot = document.getElementById('topSessionDot')!;
-    dot.style.background = meta.dataState === 'LIVE' ? 'var(--color-bullish)' : 'var(--color-amber)';
+    // Sub-toolbar Symbol Selector Pill
+    const badgeSlot = document.getElementById('activeInstrumentBadgeSlot');
+    if (badgeSlot) badgeSlot.innerHTML = getInstrumentBadge(meta.inst.symbol, 20);
 
-    // Update HUD
-    document.getElementById('hudSymbolName')!.innerText = meta.inst.display_name;
-    const hudBadge = document.getElementById('hudStatusBadge')!;
-    hudBadge.innerText = `● ${meta.dataState}`;
-    hudBadge.style.color = meta.dataState === 'LIVE' ? 'var(--color-bullish)' : 'var(--color-amber)';
+    const symCode = document.getElementById('topSymbolCode');
+    if (symCode) symCode.innerText = meta.inst.symbol;
 
-    // Update Selected Details Panel
+    const symVenue = document.getElementById('topSymbolVenue');
+    if (symVenue) symVenue.innerText = `${meta.inst.venue.split('/')[0].trim()} · ${meta.inst.asset_class}`;
+
+    // HUD Title & Badges
+    const hudTitle = document.getElementById('hudTitleText');
+    if (hudTitle) hudTitle.innerText = `${meta.inst.display_name} · ${this.activeTimeframe.toUpperCase()} · ${meta.inst.venue.split('/')[0].trim()}`;
+
+    const hudBadge = document.getElementById('hudDataBadge');
+    if (hudBadge) {
+      hudBadge.className = `hud-data-pill ${meta.dataState === 'LIVE' ? 'pill-live' : 'pill-sim'}`;
+      hudBadge.innerHTML = `<span style="font-size:7px;">●</span> ${meta.dataState}`;
+    }
+
+    // Selected Details Pane
+    const setHtml = (id: string, html: string) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    };
+    const setText = (id: string, text: string) => {
+      const el = document.getElementById(id);
+      if (el) el.innerText = text;
+    };
+
+    setText('detailsHeaderVenue', `${meta.inst.symbol} · ${meta.inst.venue} · ${meta.inst.asset_class}`);
+    setHtml('detailsHeroBadgeSlot', getInstrumentBadge(meta.inst.symbol, 22));
+    setText('detailsHeroName', meta.inst.display_name);
+
+    const detailsPill = document.getElementById('detailsDataPill');
+    if (detailsPill) {
+      detailsPill.className = `hud-data-pill ${meta.dataState === 'LIVE' ? 'pill-live' : 'pill-sim'}`;
+      detailsPill.innerText = `● ${meta.dataState}`;
+    }
+
     const curr = meta.inst.currency === 'INR' ? '₹' : '$';
-    document.getElementById('detailFullName')!.innerText = meta.inst.display_name;
-    document.getElementById('detailVenue')!.innerText = `${meta.inst.venue} · ${meta.inst.asset_class}`;
-    document.getElementById('detailHeroPrice')!.innerText = `${curr}${meta.defaultPrice.toFixed(meta.inst.precision)}`;
-    document.getElementById('detailVolLabel')!.innerText = `${meta.inst.volume_semantics}: Verified Feed`;
+    setText('detailsHeroPrice', `${curr}${meta.defaultPrice.toLocaleString(undefined, { minimumFractionDigits: meta.inst.precision, maximumFractionDigits: meta.inst.precision })}`);
 
+    // Engine switch & load
     this.engine.setInstrument(meta.inst, meta.source, meta.dataState);
     this.loadMarketData();
   }
@@ -487,8 +669,12 @@ class OstraTerminalApp {
           this.engine.render(this.ctx);
 
           // Update paper trading store with latest price
-          const lastP = candles[candles.length - 1].close;
+          const lastCandle = candles[candles.length - 1];
+          const lastP = lastCandle.close;
           paperTradingStore.updateMarketPrice(this.activeMeta.inst.symbol, lastP);
+
+          // Update 24h stats & Day Range
+          this.updateStatsAndRange(candles);
           return;
         }
       }
@@ -496,7 +682,7 @@ class OstraTerminalApp {
       // Backend offline / connecting
     }
 
-    // Fallback Generator
+    // Fallback Generator with realistic sinusoidal random walk
     const candles: Candle[] = [];
     const now = Date.now();
     let prev = this.activeMeta.defaultPrice;
@@ -516,72 +702,120 @@ class OstraTerminalApp {
     }
     this.engine.setCandles(candles);
     this.engine.render(this.ctx);
+    this.updateStatsAndRange(candles);
+  }
+
+  private updateStatsAndRange(candles: Candle[]) {
+    if (candles.length === 0) return;
+    const prec = this.activeMeta.inst.precision;
+    const curr = this.activeMeta.inst.currency === 'INR' ? '₹' : '$';
+
+    let high24 = -Infinity;
+    let low24 = Infinity;
+    let totalVol = 0;
+
+    candles.forEach((c) => {
+      if (c.high > high24) high24 = c.high;
+      if (c.low < low24) low24 = c.low;
+      totalVol += c.volume;
+    });
+
+    const lastCandle = candles[candles.length - 1];
+    const setText = (id: string, text: string) => {
+      const el = document.getElementById(id);
+      if (el) el.innerText = text;
+    };
+
+    setText('stat24hHigh', `${high24.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec })}`);
+    setText('stat24hLow', `${low24.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec })}`);
+    setText('stat24hVol', `${totalVol.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${this.activeMeta.inst.symbol.slice(0, 3)}`);
+    setText('stat24hTurnover', `${(totalVol * lastCandle.close / 1000000).toFixed(3)}M ${this.activeMeta.inst.currency}`);
+
+    // Day Range Bar & Pin
+    const rangeMinEl = document.getElementById('dayRangeMin');
+    const rangeMaxEl = document.getElementById('dayRangeMax');
+    const rangeFill = document.getElementById('dayRangeFill');
+    const rangePin = document.getElementById('dayRangePin');
+
+    if (rangeMinEl) rangeMinEl.innerText = low24.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec });
+    if (rangeMaxEl) rangeMaxEl.innerText = high24.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec });
+
+    const span = high24 - low24;
+    const posPct = span > 0 ? Math.min(Math.max(((lastCandle.close - low24) / span) * 100, 0), 100) : 50;
+
+    if (rangeFill) rangeFill.style.width = `${posPct.toFixed(1)}%`;
+    if (rangePin) rangePin.style.left = `${posPct.toFixed(1)}%`;
+
+    // Also update Hero Price
+    setText('detailsHeroPrice', `${curr}${lastCandle.close.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec })}`);
   }
 
   private startLiveFeedPolling() {
     if (this.pollIntervalHandle) clearInterval(this.pollIntervalHandle);
-    // Poll active live candles every 2.5 seconds
     this.pollIntervalHandle = setInterval(() => {
       this.loadMarketData();
     }, 2500);
   }
 
   private setupCockpit() {
-    const tabs = document.getElementById('cockpitTabs')!;
-    tabs.querySelectorAll('.cockpit-tab').forEach((t) => {
-      t.addEventListener('click', () => {
-        tabs.querySelectorAll('.cockpit-tab').forEach((el) => el.classList.remove('active'));
-        t.classList.add('active');
-        this.activeCockpitTab = t.getAttribute('data-tab') as any;
+    const tabsList = document.getElementById('cockpitTabsList');
+    tabsList?.querySelectorAll('.cockpit-tab-item').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabsList.querySelectorAll('.cockpit-tab-item').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        this.activeCockpitTab = tab.getAttribute('data-tab') as any;
         this.renderCockpitContent();
       });
     });
 
-    document.getElementById('toggleCockpitBtn')!.addEventListener('click', () => {
-      const cockpit = document.getElementById('paperCockpit')!;
-      cockpit.classList.toggle('collapsed');
-      const isCollapsed = cockpit.classList.contains('collapsed');
-      document.getElementById('toggleCockpitBtn')!.innerText = isCollapsed ? '▲ EXPAND' : '▼ COLLAPSE';
-      setTimeout(() => this.resizeCanvas(), 220);
-    });
-
-    document.getElementById('toggleWatchlistRail')!.addEventListener('click', () => {
-      const panel = document.getElementById('rightAnalyticalPanel')!;
-      panel.classList.toggle('collapsed');
-      setTimeout(() => this.resizeCanvas(), 260);
+    const toggleBtn = document.getElementById('toggleCockpitBtn');
+    toggleBtn?.addEventListener('click', () => {
+      this.isCockpitOpen = !this.isCockpitOpen;
+      const cockpit = document.getElementById('bottomPaperCockpit');
+      if (cockpit) {
+        cockpit.classList.toggle('collapsed', !this.isCockpitOpen);
+      }
+      setTimeout(() => this.resizeCanvas(), 200);
     });
   }
 
   private updateCockpitWallets() {
     const usd = paperTradingStore.wallets.USD;
     const inr = paperTradingStore.wallets.INR;
-    document.getElementById('cockpitUsdBalance')!.innerText = `$${usd.equity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    document.getElementById('cockpitInrBalance')!.innerText = `₹${inr.equity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-    document.getElementById('tabPositionsBtn')!.innerText = `POSITIONS (${paperTradingStore.positions.length})`;
-    document.getElementById('tabOrdersBtn')!.innerText = `OPEN ORDERS (${paperTradingStore.openOrders.length})`;
+    const usdEl = document.getElementById('usdWalletVal');
+    const inrEl = document.getElementById('inrWalletVal');
+    if (usdEl) usdEl.innerText = `$${usd.equity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (inrEl) inrEl.innerText = `₹${inr.equity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    const posCount = document.getElementById('positionsCountBadge');
+    const ordCount = document.getElementById('ordersCountBadge');
+    if (posCount) posCount.innerText = `${paperTradingStore.positions.length}`;
+    if (ordCount) ordCount.innerText = `${paperTradingStore.openOrders.length}`;
   }
 
   private renderCockpitContent() {
-    const contentArea = document.getElementById('cockpitContentArea')!;
+    const contentArea = document.getElementById('cockpitContentContainer');
+    if (!contentArea) return;
 
     if (this.activeCockpitTab === 'POSITIONS') {
       if (paperTradingStore.positions.length === 0) {
-        contentArea.innerHTML = `<div style="color:var(--text-secondary); padding:12px; text-align:center;">No open positions. Click TRADE to submit a simulated order.</div>`;
+        contentArea.innerHTML = `<div style="color:var(--text-secondary); padding:16px; text-align:center;">No open positions in paper portfolio. Click <b>Paper Trade</b> above to execute an order.</div>`;
         return;
       }
 
       let html = `
-        <table class="cockpit-table">
+        <table class="cockpit-datatable">
           <thead>
             <tr>
               <th>INSTRUMENT</th>
               <th>SIDE</th>
               <th>QTY</th>
-              <th>ENTRY PRICE</th>
-              <th>CURRENT</th>
+              <th>AVG. PRICE</th>
+              <th>CURRENT PRICE</th>
               <th>UNREALIZED P&L</th>
-              <th>ACTION</th>
+              <th>P&L %</th>
+              <th style="text-align:right;">ACTIONS</th>
             </tr>
           </thead>
           <tbody>
@@ -592,20 +826,28 @@ class OstraTerminalApp {
         const color = isBull ? 'var(--color-bullish)' : 'var(--color-bearish)';
         const sign = isBull ? '+' : '';
         const curr = pos.currency === 'INR' ? '₹' : '$';
+        const sideClass = pos.side === 'LONG' ? 'side-long' : 'side-short';
 
         html += `
           <tr>
-            <td><b>${pos.symbol}</b> <span style="font-size:10px; color:var(--text-muted);">${pos.venue}</span></td>
-            <td><b style="color:${pos.side === 'LONG' ? 'var(--color-bullish)' : 'var(--color-bearish)'}">${pos.side}</b></td>
-            <td>${pos.quantity.toFixed(2)}</td>
-            <td>${curr}${pos.entryPrice.toFixed(2)}</td>
-            <td>${curr}${pos.currentPrice.toFixed(2)}</td>
-            <td style="color:${color}; font-weight:700;">
-              ${sign}${curr}${pos.unrealizedPnL.toFixed(2)} (${sign}${pos.unrealizedPnLPercent.toFixed(2)}%)
-            </td>
             <td>
-              <button class="btn-action close-pos-btn" data-id="${pos.id}" style="padding:2px 8px; font-size:10px; background:var(--bg-elevated); color:var(--text-primary);">
-                CLOSE
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${getInstrumentBadge(pos.symbol, 20)}
+                <div>
+                  <div style="font-family:var(--font-display); font-weight:700; color:var(--text-primary);">${pos.symbol}</div>
+                  <div style="font-size:10px; color:var(--text-muted);">${pos.venue} · Simulated</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="side-badge ${sideClass}">${pos.side}</span></td>
+            <td style="font-family:var(--font-mono); font-weight:600;">${pos.quantity.toFixed(2)} Lots</td>
+            <td style="font-family:var(--font-mono); font-weight:600;">${curr}${pos.entryPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td style="font-family:var(--font-mono); font-weight:600;">${curr}${pos.currentPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td style="font-family:var(--font-mono); font-weight:700; color:${color};">${sign}${curr}${pos.unrealizedPnL.toFixed(2)}</td>
+            <td style="font-family:var(--font-mono); font-weight:700; color:${color};">${sign}${pos.unrealizedPnLPercent.toFixed(2)}%</td>
+            <td style="text-align:right;">
+              <button class="btn-action close-pos-btn" data-id="${pos.id}" style="padding:3px 10px; font-size:11px; background:var(--bg-elevated); border:1px solid var(--border-hairline); border-radius:4px; color:var(--text-primary); cursor:pointer;">
+                Close
               </button>
             </td>
           </tr>
@@ -622,12 +864,12 @@ class OstraTerminalApp {
       });
     } else if (this.activeCockpitTab === 'ORDERS') {
       if (paperTradingStore.openOrders.length === 0) {
-        contentArea.innerHTML = `<div style="color:var(--text-secondary); padding:12px; text-align:center;">No open limit orders pending execution.</div>`;
+        contentArea.innerHTML = `<div style="color:var(--text-secondary); padding:16px; text-align:center;">No open limit orders pending execution.</div>`;
         return;
       }
 
       let html = `
-        <table class="cockpit-table">
+        <table class="cockpit-datatable">
           <thead>
             <tr>
               <th>ORDER ID</th>
@@ -637,7 +879,7 @@ class OstraTerminalApp {
               <th>TARGET PRICE</th>
               <th>QTY</th>
               <th>STATUS</th>
-              <th>ACTION</th>
+              <th style="text-align:right;">ACTION</th>
             </tr>
           </thead>
           <tbody>
@@ -645,18 +887,24 @@ class OstraTerminalApp {
 
       paperTradingStore.openOrders.forEach((ord) => {
         const curr = ord.currency === 'INR' ? '₹' : '$';
+        const sideClass = ord.side === 'BUY' ? 'side-long' : 'side-short';
         html += `
           <tr>
-            <td style="color:var(--text-muted);">${ord.id.substring(0, 10)}...</td>
-            <td><b>${ord.symbol}</b></td>
-            <td><b style="color:${ord.side === 'BUY' ? 'var(--color-bullish)' : 'var(--color-bearish)'}">${ord.side}</b></td>
-            <td>${ord.type}</td>
-            <td>${curr}${ord.targetPrice.toFixed(2)}</td>
-            <td>${ord.quantity.toFixed(2)}</td>
-            <td><span style="color:var(--color-amber); font-weight:700;">${ord.status}</span></td>
+            <td style="font-family:var(--font-mono); color:var(--text-muted);">${ord.id.substring(0, 8)}...</td>
             <td>
-              <button class="btn-action cancel-ord-btn" data-id="${ord.id}" style="padding:2px 8px; font-size:10px; background:rgba(240,91,104,0.15); color:var(--color-bearish); border-color:var(--color-bearish);">
-                CANCEL
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${getInstrumentBadge(ord.symbol, 18)}
+                <span style="font-family:var(--font-display); font-weight:700;">${ord.symbol}</span>
+              </div>
+            </td>
+            <td><span class="side-badge ${sideClass}">${ord.side}</span></td>
+            <td style="font-size:11px; font-weight:600;">${ord.type}</td>
+            <td style="font-family:var(--font-mono); font-weight:600;">${curr}${ord.targetPrice.toFixed(2)}</td>
+            <td style="font-family:var(--font-mono); font-weight:600;">${ord.quantity.toFixed(2)}</td>
+            <td><span style="color:var(--color-amber); font-weight:700; font-size:11px;">${ord.status}</span></td>
+            <td style="text-align:right;">
+              <button class="btn-action cancel-ord-btn" data-id="${ord.id}" style="padding:3px 10px; font-size:11px; background:rgba(240,91,104,0.15); color:var(--color-bearish); border:1px solid rgba(240,91,104,0.3); border-radius:4px; cursor:pointer;">
+                Cancel
               </button>
             </td>
           </tr>
@@ -671,17 +919,17 @@ class OstraTerminalApp {
           paperTradingStore.cancelOrder(id);
         });
       });
-    } else if (this.activeCockpitTab === 'HISTORY') {
+    } else if (this.activeCockpitTab === 'HISTORY' || this.activeCockpitTab === 'BLOTTER') {
       if (paperTradingStore.history.length === 0) {
-        contentArea.innerHTML = `<div style="color:var(--text-secondary); padding:12px; text-align:center;">No closed trades in this session.</div>`;
+        contentArea.innerHTML = `<div style="color:var(--text-secondary); padding:16px; text-align:center;">No closed trades recorded in this session.</div>`;
         return;
       }
 
       let html = `
-        <table class="cockpit-table">
+        <table class="cockpit-datatable">
           <thead>
             <tr>
-              <th>EXEC TIME</th>
+              <th>TIMESTAMP</th>
               <th>SYMBOL</th>
               <th>ACTION</th>
               <th>FILL PRICE</th>
@@ -697,16 +945,21 @@ class OstraTerminalApp {
         const color = isBull ? 'var(--color-bullish)' : 'var(--color-bearish)';
         const sign = isBull ? '+' : '';
         const curr = h.currency === 'INR' ? '₹' : '$';
-        const timeStr = new Date(h.timestamp).toLocaleTimeString();
+        const sideClass = h.side === 'BUY' ? 'side-long' : 'side-short';
 
         html += `
           <tr>
-            <td style="color:var(--text-muted);">${timeStr}</td>
-            <td><b>${h.symbol}</b></td>
-            <td><b style="color:${h.side === 'BUY' ? 'var(--color-bullish)' : 'var(--color-bearish)'}">${h.side}</b></td>
-            <td>${curr}${h.price.toFixed(2)}</td>
-            <td>${h.quantity.toFixed(2)}</td>
-            <td style="color:${color}; font-weight:700;">${sign}${curr}${h.realizedPnL.toFixed(2)}</td>
+            <td style="font-family:var(--font-mono); color:var(--text-muted); font-size:11px;">${new Date(h.timestamp).toLocaleTimeString()}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                ${getInstrumentBadge(h.symbol, 18)}
+                <span style="font-family:var(--font-display); font-weight:700;">${h.symbol}</span>
+              </div>
+            </td>
+            <td><span class="side-badge ${sideClass}">${h.side}</span></td>
+            <td style="font-family:var(--font-mono); font-weight:600;">${curr}${h.price.toFixed(2)}</td>
+            <td style="font-family:var(--font-mono); font-weight:600;">${h.quantity.toFixed(2)}</td>
+            <td style="font-family:var(--font-mono); font-weight:700; color:${color};">${sign}${curr}${h.realizedPnL.toFixed(2)}</td>
           </tr>
         `;
       });
@@ -716,12 +969,16 @@ class OstraTerminalApp {
   }
 
   private setupThemeToggle() {
-    const toggleBtn = document.getElementById('themeToggleBtn')!;
-    toggleBtn.addEventListener('click', () => {
+    const toggleBtn = document.getElementById('themeToggleBtn');
+    toggleBtn?.addEventListener('click', () => {
       this.isDarkTheme = !this.isDarkTheme;
       document.documentElement.setAttribute('data-theme', this.isDarkTheme ? 'dark' : 'light');
-      document.getElementById('themeModeIcon')!.innerText = this.isDarkTheme ? '☀️' : '🌙';
-      document.getElementById('themeModeLabel')!.innerText = this.isDarkTheme ? 'Warm Light' : 'Amber Dark';
+
+      const themeIcon = document.getElementById('themeIconSlot');
+      const themeLabel = document.getElementById('themeLabelText');
+      if (themeIcon) themeIcon.innerHTML = this.isDarkTheme ? Icons.sun(14) : Icons.moon(14);
+      if (themeLabel) themeLabel.innerText = this.isDarkTheme ? 'Amber Dark' : 'Warm Light';
+
       this.engine.setTheme(this.isDarkTheme);
       this.engine.render(this.ctx);
     });
@@ -729,9 +986,11 @@ class OstraTerminalApp {
 
   public resizeCanvas() {
     const rect = this.canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
     const dpr = window.devicePixelRatio || 1;
     this.canvas.width = rect.width * dpr;
     this.canvas.height = rect.height * dpr;
+    this.ctx.resetTransform?.();
     this.ctx.scale(dpr, dpr);
     this.engine.resize(rect.width, rect.height);
     this.engine.render(this.ctx);

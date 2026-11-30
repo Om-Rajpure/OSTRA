@@ -4,76 +4,228 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OSTRA Terminal — Professional Multi-Market Supercharts</title>
+  
+  <!-- Typography Preconnect & Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    body {
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
       background: var(--bg-root);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      overflow: hidden;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
+      font-size: 13px;
+      user-select: none;
+    }
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
     }
 
-    /* Top Toolbar (48px) */
-    .top-toolbar {
-      height: var(--top-toolbar-height, 48px);
+    /* Top Primary Header Bar (44px) */
+    .ostra-primary-header {
+      height: var(--header-height, 44px);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 30;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .brand-logo-lockup {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--text-primary);
+    }
+    .primary-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-link-item {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+    .nav-link-item:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+    .nav-link-item.active {
+      color: var(--color-amber);
+    }
+    .nav-link-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 12px;
+      right: 12px;
+      height: 2px;
+      background: var(--color-amber);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .header-center-search {
+      flex: 0 1 420px;
+      margin: 0 16px;
+    }
+    .quick-search-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 5px 12px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 12px;
+      transition: all 0.15s ease;
+    }
+    .quick-search-trigger:hover {
+      border-color: var(--color-amber);
+      color: var(--text-secondary);
+    }
+    .kbd-shortcut {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .header-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .header-icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* Sub-Toolbar / Workspace Command Bar (42px) */
+    .ostra-subtoolbar {
+      height: var(--subtoolbar-height, 42px);
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-hairline);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 12px;
-      user-select: none;
-      z-index: 20;
+      z-index: 25;
     }
-    .brand-section {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brandmark {
-      width: 28px;
-      height: 28px;
-    }
-    .symbol-pill {
+    .subtoolbar-left {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 12px;
+    }
+    .symbol-selector-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-hairline);
       border-radius: 6px;
       cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .symbol-selector-pill:hover {
+      border-color: var(--color-amber);
+      background: var(--bg-hover);
+    }
+    .symbol-title-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .symbol-code {
       font-family: var(--font-display);
       font-size: 14px;
       font-weight: 700;
-      transition: border-color 0.15s ease;
+      line-height: 1.1;
+      letter-spacing: 0.5px;
     }
-    .symbol-pill:hover {
-      border-color: var(--color-amber);
+    .symbol-subtitle {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1;
     }
-    .session-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--color-bullish);
-    }
-    .timeframe-group {
+    .favorite-toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 3px;
+      padding: 2px;
     }
-    .tf-btn {
+    .favorite-toggle-btn:hover {
+      color: var(--color-amber);
+    }
+
+    .v-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-hairline);
+      margin: 0 4px;
+    }
+
+    .timeframe-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .tf-pill {
       padding: 4px 7px;
       border-radius: 4px;
       font-family: var(--font-mono);
@@ -85,19 +237,49 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .tf-btn.active, .tf-btn:hover {
+    .tf-pill:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+    .tf-pill.active {
       color: var(--color-amber);
       background: var(--color-amber-bg);
+      font-weight: 700;
     }
-    .chart-style-group {
+
+    .chart-style-pill-group {
       display: flex;
       align-items: center;
       gap: 2px;
-      margin-left: 6px;
-      border-left: 1px solid var(--border-hairline);
-      padding-left: 6px;
     }
-    .style-btn {
+    .style-pill-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .style-pill-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+    .style-pill-btn.active {
+      color: var(--color-amber);
+      background: var(--color-amber-bg);
+    }
+
+    .toolbar-utility-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .tool-utility-btn {
       padding: 4px 8px;
       border-radius: 4px;
       font-size: 11px;
@@ -106,67 +288,80 @@
       background: transparent;
       border: none;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
     }
-    .style-btn.active, .style-btn:hover {
-      color: var(--color-amber);
+    .tool-utility-btn:hover {
+      color: var(--text-primary);
       background: var(--bg-hover);
     }
 
-    .utility-actions {
+    .subtoolbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .btn-action {
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
+    .theme-selector-dropdown {
       display: flex;
       align-items: center;
       gap: 6px;
+      padding: 5px 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
       transition: all 0.15s ease;
     }
-    .btn-action:hover {
-      background: var(--bg-hover);
+    .theme-selector-dropdown:hover {
+      color: var(--text-primary);
       border-color: var(--border-subtle);
+      background: var(--bg-hover);
     }
-    .btn-amber {
+    .paper-trade-cta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 6px;
       background: var(--color-amber);
       color: #0B0B0D;
-      border: none;
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.3px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease;
     }
-    .btn-amber:hover {
+    .paper-trade-cta:hover {
       background: var(--color-amber-hover);
     }
 
     /* Main Terminal Workspace Layout */
-    .workspace-container {
-      flex: 1;
+    .ostra-workspace-grid {
+      height: calc(100vh - var(--header-height, 44px) - var(--subtoolbar-height, 42px));
       display: flex;
       position: relative;
       overflow: hidden;
     }
 
-    /* Left Drawing Toolbar (~46px) */
-    .left-dock {
-      width: var(--left-toolbar-width, 46px);
+    /* Left Drawing Toolbar Dock (48px) */
+    .left-drawing-dock {
+      width: var(--left-toolbar-width, 48px);
       background: var(--bg-surface);
       border-right: 1px solid var(--border-hairline);
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 8px 0;
-      gap: 4px;
-      user-select: none;
-      z-index: 10;
+      gap: 3px;
+      z-index: 20;
     }
-    .tool-btn {
+    .drawing-tool-btn {
       width: 34px;
       height: 34px;
       border-radius: 6px;
@@ -174,248 +369,469 @@
       align-items: center;
       justify-content: center;
       color: var(--text-secondary);
-      cursor: pointer;
       background: transparent;
       border: none;
-      font-size: 14px;
+      cursor: pointer;
       transition: all 0.15s ease;
     }
-    .tool-btn:hover, .tool-btn.active {
+    .drawing-tool-btn:hover {
+      color: var(--text-primary);
       background: var(--bg-hover);
-      color: var(--color-amber);
     }
-    .tool-divider {
+    .drawing-tool-btn.active {
+      color: var(--color-amber);
+      background: var(--color-amber-bg);
+    }
+    .dock-separator {
       width: 24px;
       height: 1px;
       background: var(--border-hairline);
       margin: 4px 0;
     }
 
-    /* Central Chart Canvas Runway */
-    .chart-viewport {
+    /* Central Chart Runway */
+    .chart-central-viewport {
       flex: 1;
-      position: relative;
       display: flex;
       flex-direction: column;
+      position: relative;
       background: var(--bg-root);
       overflow: hidden;
+      min-height: 0;
+      min-width: 0;
     }
-    .canvas-hud {
+    .chart-canvas-layer {
+      flex: 1;
+      position: relative;
+      cursor: crosshair;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    #chartCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Top-Left Chart Overlay HUD */
+    .chart-hud-overlay {
       position: absolute;
       top: 12px;
       left: 16px;
-      z-index: 5;
+      z-index: 10;
       display: flex;
       flex-direction: column;
       gap: 4px;
       pointer-events: none;
     }
-    .hud-title {
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 700;
+    .hud-symbol-row {
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .hud-ohlc {
+    .hud-title-text {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.4px;
+    }
+    .hud-data-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill-live {
+      background: var(--color-bullish-bg);
+      color: var(--color-bullish);
+      border: 1px solid rgba(34, 201, 139, 0.3);
+    }
+    .pill-sim {
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+      border: 1px solid rgba(245, 166, 35, 0.3);
+    }
+
+    .hud-ohlc-values-row {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--text-secondary);
+      display: flex;
+      gap: 12px;
       font-feature-settings: "tnum";
     }
-    .hud-ohlc span {
-      margin-right: 8px;
+    .hud-ohlc-values-row b {
+      color: var(--text-primary);
     }
-    #chartCanvas {
-      width: 100%;
-      height: 100%;
-      cursor: crosshair;
+    .hud-indicator-readouts {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      gap: 14px;
+    }
+    .hud-ind-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    /* Bottom Cockpit (Collapsible) */
-    .bottom-cockpit {
-      height: 180px;
+    /* Bottom Paper Trading Cockpit (220px) */
+    .bottom-paper-cockpit {
+      height: var(--bottom-cockpit-height, 220px);
       background: var(--bg-surface);
       border-top: 1px solid var(--border-hairline);
       display: flex;
       flex-direction: column;
-      transition: height 0.2s ease;
+      transition: height 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       z-index: 15;
     }
-    .bottom-cockpit.collapsed {
-      height: 36px;
+    .bottom-paper-cockpit.collapsed {
+      height: 38px;
     }
-    .cockpit-header {
-      height: 36px;
+    .cockpit-top-bar {
+      height: 38px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-hairline);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
-      background: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 14px;
+    }
+    .cockpit-tabs-list {
+      display: flex;
+      gap: 20px;
+    }
+    .cockpit-tab-item {
       font-size: 11px;
       font-weight: 600;
-      user-select: none;
-    }
-    .cockpit-tabs {
-      display: flex;
-      gap: 16px;
-    }
-    .cockpit-tab {
-      cursor: pointer;
       color: var(--text-secondary);
-      padding: 8px 0;
-      border-bottom: 2px solid transparent;
-      transition: all 0.15s ease;
+      cursor: pointer;
+      padding: 10px 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s ease;
     }
-    .cockpit-tab.active {
+    .cockpit-tab-item:hover {
+      color: var(--text-primary);
+    }
+    .cockpit-tab-item.active {
       color: var(--color-amber);
-      border-bottom-color: var(--color-amber);
       font-weight: 700;
     }
-    .cockpit-body {
+    .cockpit-tab-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--color-amber);
+    }
+    .cockpit-count-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+    .cockpit-tab-item.active .cockpit-count-badge {
+      background: var(--color-amber-bg);
+      color: var(--color-amber);
+    }
+
+    .cockpit-wallets-summary {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 11px;
+    }
+    .wallet-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+    .wallet-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .cockpit-content-container {
       flex: 1;
-      padding: 8px 12px;
       overflow-y: auto;
       overflow-x: auto;
+      padding: 0;
+      background: var(--bg-surface);
+    }
+    .cockpit-datatable {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+    .cockpit-datatable th {
+      padding: 8px 14px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      position: sticky;
+      top: 0;
+    }
+    .cockpit-datatable td {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-subtle);
       font-family: var(--font-mono);
       font-size: 11px;
     }
-    .cockpit-table {
-      width: 100%;
-      min-width: 640px;
-      border-collapse: collapse;
-      text-align: left;
-    }
-    .cockpit-table th {
-      padding: 6px 8px;
-      color: var(--text-secondary);
+    .side-pill-badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
       font-size: 10px;
-      border-bottom: 1px solid var(--border-hairline);
     }
-    .cockpit-table td {
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border-subtle);
+    .side-long {
+      background: var(--color-bullish-bg);
+      color: var(--color-bullish);
+      border: 1px solid rgba(34, 201, 139, 0.25);
+    }
+    .side-short {
+      background: var(--color-bearish-bg);
+      color: var(--color-bearish);
+      border: 1px solid rgba(240, 91, 104, 0.25);
     }
 
-    /* Right Analytical Suite (~320px) */
+    /* Right Analytical Suite (320px) */
     .right-analytical-panel {
       width: var(--right-panel-width, 320px);
       background: var(--bg-surface);
       border-left: 1px solid var(--border-hairline);
       display: flex;
       flex-direction: column;
-      transition: transform 0.25s ease, margin-right 0.25s ease;
-      z-index: 10;
+      z-index: 20;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), margin-right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .right-analytical-panel.collapsed {
       margin-right: -320px;
     }
-    .panel-header {
-      padding: 10px 12px;
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 700;
+    .panel-header-tabs {
+      height: 38px;
+      background: var(--bg-secondary);
       border-bottom: 1px solid var(--border-hairline);
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      padding: 0 12px;
+      gap: 16px;
     }
-    .watchlist-list {
+    .suite-tab-btn {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 10px 0;
+      position: relative;
+    }
+    .suite-tab-btn.active {
+      color: var(--color-amber);
+      font-weight: 700;
+    }
+    .suite-tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--color-amber);
+    }
+
+    .watchlist-control-bar {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .watchlist-dropdown-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .watchlist-scroll-container {
       flex: 1;
       overflow-y: auto;
     }
-    .wl-item {
+    .wl-row-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
-      font-size: 12px;
       transition: background 0.15s ease;
     }
-    .wl-item:hover, .wl-item.active {
+    .wl-row-item:hover {
       background: var(--bg-hover);
     }
-    .wl-item .sym {
-      font-family: var(--font-display);
-      font-weight: 700;
+    .wl-row-item.active {
+      background: var(--bg-elevated);
+      border-left: 2px solid var(--color-amber);
     }
-    .wl-item .price {
-      font-family: var(--font-mono);
-      font-weight: 600;
+    .wl-identity-cell {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .wl-symbol-name {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+    .wl-venue-name {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .wl-numbers-cell {
       text-align: right;
     }
+    .wl-price-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .wl-change-val {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+    }
 
-    /* Selected Instrument Details Sub-Panel */
-    .details-subpanel {
-      height: 230px;
+    /* Selected Instrument Details Sub-Section */
+    .instrument-details-pane {
+      height: 240px;
       background: var(--bg-secondary);
       border-top: 1px solid var(--border-hairline);
-      padding: 12px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
-    .hero-price {
+    .details-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .details-hero-price {
       font-family: var(--font-mono);
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
     }
-    .vol-ratio-bar {
+    .stats-2x2-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-label {
+      font-size: 9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .day-range-wrapper {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .range-labels-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .range-bar-track {
       height: 4px;
       background: var(--border-hairline);
       border-radius: 2px;
-      overflow: hidden;
-      margin-top: 4px;
+      position: relative;
+      overflow: visible;
     }
-    .vol-ratio-fill {
+    .range-bar-fill {
       height: 100%;
-      background: #3B82F6;
-      width: 75%;
+      background: linear-gradient(90deg, #3B82F6, #22C98B);
+      border-radius: 2px;
+      width: 68%;
+    }
+    .range-bar-pin {
+      width: 8px;
+      height: 8px;
+      background: #22C98B;
+      border: 1.5px solid #FFFFFF;
+      border-radius: 50%;
+      position: absolute;
+      top: -2px;
+      left: 68%;
+      transform: translateX(-50%);
     }
 
-    /* Far-Right Rail (~44px) */
-    .far-right-rail {
-      width: var(--right-rail-width, 44px);
-      background: var(--bg-surface);
-      border-left: 1px solid var(--border-hairline);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 8px 0;
-      gap: 8px;
-      z-index: 12;
-    }
-    .rail-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-      cursor: pointer;
-      background: transparent;
-      border: none;
-      font-size: 14px;
-    }
-    .rail-btn.active, .rail-btn:hover {
-      color: var(--color-amber);
-      background: var(--color-amber-bg);
-    }
-
-    /* Modal Overlay & Card System */
+    /* Modal System */
     .ostra-modal-overlay {
       position: fixed;
       top: 0;
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -427,7 +843,7 @@
       border-radius: 10px;
       width: 90%;
       max-width: 580px;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--shadow-dropdown);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -436,38 +852,29 @@
       padding: 12px 16px;
       border-bottom: 1px solid var(--border-hairline);
     }
-    .search-input-wrapper {
+    .search-input-box {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--bg-elevated);
+      background: var(--bg-secondary);
       border: 1px solid var(--border-hairline);
       border-radius: 6px;
       padding: 8px 12px;
     }
-    .search-input-wrapper input {
+    .search-input-box input {
       flex: 1;
       background: transparent;
       border: none;
       outline: none;
       color: var(--text-primary);
       font-size: 14px;
-      font-family: var(--font-sans);
     }
-    .search-kbd-hint {
-      font-size: 10px;
-      background: var(--bg-secondary);
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: var(--text-secondary);
-    }
-    .category-pills {
+    .category-chips-list {
       display: flex;
       gap: 6px;
       margin-top: 10px;
-      overflow-x: auto;
     }
-    .cat-pill {
+    .cat-chip {
       padding: 4px 10px;
       border-radius: 12px;
       font-size: 11px;
@@ -477,253 +884,321 @@
       border: 1px solid var(--border-hairline);
       cursor: pointer;
     }
-    .cat-pill.active, .cat-pill:hover {
+    .cat-chip.active, .cat-chip:hover {
       background: var(--color-amber);
       color: #0B0B0D;
       border-color: var(--color-amber);
     }
     .ostra-modal-results {
-      max-height: 340px;
+      max-height: 360px;
       overflow-y: auto;
-      padding: 6px 0;
+      padding: 4px 0;
     }
-    .search-item {
+    .search-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 16px;
+      padding: 9px 16px;
       cursor: pointer;
       border-bottom: 1px solid var(--border-subtle);
     }
-    .search-item:hover, .search-item.selected {
+    .search-row:hover, .search-row.selected {
       background: var(--bg-hover);
-    }
-    .search-symbol {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 13px;
-    }
-    .search-name {
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-    .search-badge {
-      font-size: 9px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      font-family: var(--font-mono);
-    }
-    .badge-live {
-      background: rgba(34, 201, 139, 0.15);
-      color: var(--color-bullish);
-      border: 1px solid rgba(34, 201, 139, 0.3);
-    }
-    .badge-sim {
-      background: rgba(245, 166, 35, 0.15);
-      color: var(--color-amber);
-      border: 1px solid rgba(245, 166, 35, 0.3);
-    }
-    .search-venue {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-left: 8px;
     }
     .ostra-modal-footer {
       padding: 8px 16px;
       background: var(--bg-secondary);
       border-top: 1px solid var(--border-hairline);
       font-size: 11px;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       display: flex;
       justify-content: space-between;
-    }
-    .ostra-modal-footer kbd {
-      background: var(--bg-elevated);
-      padding: 1px 4px;
-      border-radius: 3px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-    }
-
-    /* Indicator Items */
-    .ostra-indicators-body {
-      padding: 8px 0;
-      max-height: 380px;
-      overflow-y: auto;
-    }
-    .indicator-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 16px;
-      cursor: pointer;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .indicator-item:hover {
-      background: var(--bg-hover);
-    }
-    .indicator-item.active {
-      background: var(--color-amber-bg);
-    }
-
-    /* Side Switcher in Order Modal */
-    .side-btn {
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-hairline);
-    }
-    .side-btn.active-buy {
-      background: var(--color-bullish);
-      color: #0B0B0D;
-      border-color: var(--color-bullish);
-    }
-    .side-btn.active-sell {
-      background: var(--color-bearish);
-      color: #FFFFFF;
-      border-color: var(--color-bearish);
     }
   </style>
 </head>
 <body>
-  <!-- Top Navigation App Bar -->
-  <header class="top-toolbar">
-    <div class="brand-section">
-      <svg class="brandmark" viewBox="0 0 24 24" fill="none">
-        <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" stroke="var(--color-amber)" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M8 14L11 10.5L13.5 12.5L16.5 8.5" stroke="var(--color-bullish)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="symbol-pill" id="activeSymbolTrigger" title="Click to search instruments (Ctrl+K)">
-        <span class="session-dot" id="topSessionDot"></span>
-        <span id="topSymbolLabel">BTCUSD</span>
-        <span style="color:var(--text-muted); font-size:11px;" id="topVenueLabel">BINANCE</span>
+  <!-- 1. Top Primary Header Bar (44px) -->
+  <header class="ostra-primary-header">
+    <div class="header-left">
+      <div class="brand-logo-lockup" id="brandLogoTrigger">
+        <span id="brandmarkSlot"></span>
+        <span class="brand-title">OSTRA</span>
       </div>
-
-      <!-- Timeframe Selector -->
-      <div class="timeframe-group" id="timeframeGroup">
-        <button class="tf-btn active" data-tf="1m">1m</button>
-        <button class="tf-btn" data-tf="5m">5m</button>
-        <button class="tf-btn" data-tf="15m">15m</button>
-        <button class="tf-btn" data-tf="1h">1h</button>
-        <button class="tf-btn" data-tf="4h">4h</button>
-        <button class="tf-btn" data-tf="1D">1D</button>
-        <button class="tf-btn" data-tf="1W">1W</button>
-      </div>
-
-      <!-- Chart Style Selector -->
-      <div class="chart-style-group" id="chartStyleGroup">
-        <button class="style-btn active" data-style="CANDLESTICK" title="Candlesticks">🕯️</button>
-        <button class="style-btn" data-style="LINE" title="Line Chart">📈</button>
-        <button class="style-btn" data-style="AREA" title="Area Chart">📉</button>
-        <button class="style-btn" data-style="OHLC_BARS" title="OHLC Bars">📊</button>
-      </div>
-
-      <!-- Indicators Dialog Trigger -->
-      <button class="btn-action" id="indicatorsBtn" style="margin-left:6px;">
-        <span style="color:var(--color-amber); font-weight:700;">fx</span>
-        <span>Indicators</span>
-      </button>
+      <nav class="primary-nav-links">
+        <span class="nav-link-item">Markets</span>
+        <span class="nav-link-item active">Chart</span>
+        <span class="nav-link-item">Trade</span>
+        <span class="nav-link-item">Portfolio</span>
+        <span class="nav-link-item">Alerts</span>
+        <span class="nav-link-item">
+          More <span id="moreChevronSlot"></span>
+        </span>
+      </nav>
     </div>
 
-    <div class="utility-actions">
-      <button class="btn-action" id="themeToggleBtn">
-        <span id="themeModeIcon">☀️</span>
-        <span id="themeModeLabel">Warm Light</span>
-      </button>
-      <button class="btn-action btn-amber" id="quickTradeBtn">
-        TRADE
-      </button>
+    <!-- Center Search Bar Trigger -->
+    <div class="header-center-search">
+      <div class="quick-search-trigger" id="globalSearchTrigger" title="Search instruments (Ctrl+K)">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="searchIconSlot"></span>
+          <span>Search instruments (e.g. BTCUSD, AAPL, RELIANCE)</span>
+        </div>
+        <span class="kbd-shortcut">Ctrl + K</span>
+      </div>
+    </div>
+
+    <div class="header-right-actions">
+      <button class="header-icon-btn" title="Alerts" id="headerAlertsBtn"></button>
+      <button class="header-icon-btn" title="Settings" id="headerSettingsBtn"></button>
+      <button class="header-icon-btn" title="Profile" id="headerProfileBtn"></button>
     </div>
   </header>
 
-  <!-- Main Terminal Workspace -->
-  <div class="workspace-container">
-    <!-- Left Drawing Toolbar (~46px) -->
-    <aside class="left-dock" id="leftDockToolbar">
-      <button class="tool-btn active" data-tool="CROSSHAIR" title="Crosshair (Pointer)">✛</button>
-      <div class="tool-divider"></div>
-      <button class="tool-btn" data-tool="TRENDLINE" title="Trendline">╱</button>
-      <button class="tool-btn" data-tool="HORIZONTAL_LINE" title="Horizontal Support/Resistance Line">─</button>
-      <button class="tool-btn" data-tool="VERTICAL_LINE" title="Vertical Timeline">│</button>
-      <button class="tool-btn" data-tool="RAY" title="Ray Line">↗</button>
-      <button class="tool-btn" data-tool="RECTANGLE" title="Support/Resistance Box">□</button>
-      <button class="tool-btn" data-tool="FIBONACCI" title="Fibonacci Retracement">≡</button>
-      <div class="tool-divider"></div>
-      <button class="tool-btn" id="clearDrawingsBtn" title="Clear All Drawings on Symbol">🗑️</button>
+  <!-- 2. Sub-Toolbar Command Bar (42px) -->
+  <div class="ostra-subtoolbar">
+    <div class="subtoolbar-left">
+      <!-- Left Dock Toggle -->
+      <button class="header-icon-btn" id="toggleLeftDockBtn" title="Toggle Drawing Tools"></button>
+
+      <!-- Active Symbol Pill -->
+      <div class="symbol-selector-pill" id="activeSymbolSelectorPill">
+        <span id="activeInstrumentBadgeSlot"></span>
+        <div class="symbol-title-group">
+          <span class="symbol-code" id="topSymbolCode">BTCUSDT</span>
+          <span class="symbol-subtitle" id="topSymbolVenue">Binance · Crypto</span>
+        </div>
+        <span id="pillChevronSlot"></span>
+        <button class="favorite-toggle-btn" id="favoriteToggleBtn" title="Add to Favorites"></button>
+      </div>
+
+      <div class="v-divider"></div>
+
+      <!-- Timeframe Group -->
+      <div class="timeframe-pill-group" id="timeframeGroup">
+        <button class="tf-pill" data-tf="1m">1m</button>
+        <button class="tf-pill" data-tf="5m">5m</button>
+        <button class="tf-pill active" data-tf="15m">15m</button>
+        <button class="tf-pill" data-tf="30m">30m</button>
+        <button class="tf-pill" data-tf="1h">1h</button>
+        <button class="tf-pill" data-tf="4h">4h</button>
+        <button class="tf-pill" data-tf="1D">1D</button>
+        <button class="tf-pill" data-tf="1W">1W</button>
+        <button class="tf-pill" data-tf="1M">1M</button>
+      </div>
+
+      <div class="v-divider"></div>
+
+      <!-- Chart Style Selector (Candles, Line, Area, Bars) -->
+      <div class="chart-style-pill-group" id="chartStyleGroup">
+        <button class="style-pill-btn active" data-style="CANDLESTICK" id="styleCandleBtn" title="Candlestick"></button>
+        <button class="style-pill-btn" data-style="LINE" id="styleLineBtn" title="Line Chart"></button>
+        <button class="style-pill-btn" data-style="AREA" id="styleAreaBtn" title="Area Chart"></button>
+        <button class="style-pill-btn" data-style="OHLC_BARS" id="styleBarsBtn" title="OHLC Bars"></button>
+      </div>
+
+      <div class="v-divider"></div>
+
+      <!-- Analysis Actions -->
+      <div class="toolbar-utility-group">
+        <button class="tool-utility-btn" id="indicatorsBtn" title="Technical Indicators">
+          <span id="fxIconSlot"></span>
+          <span>Indicators</span>
+        </button>
+        <button class="style-pill-btn" id="gridLayoutBtn" title="Chart Grid Layout"></button>
+        <button class="style-pill-btn" id="undoBtn" title="Undo Drawing (Ctrl+Z)"></button>
+        <button class="style-pill-btn" id="redoBtn" title="Redo Drawing (Ctrl+Y)"></button>
+        <button class="style-pill-btn" id="fullscreenBtn" title="Fullscreen"></button>
+        <button class="style-pill-btn" id="snapshotBtn" title="Take Chart Snapshot"></button>
+      </div>
+    </div>
+
+    <div class="subtoolbar-right">
+      <!-- Theme Switcher -->
+      <button class="theme-selector-dropdown" id="themeToggleBtn">
+        <span id="themeIconSlot"></span>
+        <span id="themeLabelText">Amber Dark</span>
+        <span id="themeChevronSlot"></span>
+      </button>
+
+      <!-- Paper Trade Primary CTA -->
+      <button class="paper-trade-cta" id="paperTradeCtaBtn">
+        <span id="gamepadIconSlot"></span>
+        <span>Paper Trade</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. Main Workspace Grid -->
+  <div class="ostra-workspace-grid">
+    <!-- Left Drawing Toolbar Dock (48px) -->
+    <aside class="left-drawing-dock" id="leftDrawingDock">
+      <button class="drawing-tool-btn" data-tool="POINTER" id="toolPointer" title="Select / Pointer"></button>
+      <button class="drawing-tool-btn active" data-tool="CROSSHAIR" id="toolCrosshair" title="Crosshair"></button>
+      <div class="dock-separator"></div>
+      <button class="drawing-tool-btn" data-tool="TRENDLINE" id="toolTrendline" title="Trendline"></button>
+      <button class="drawing-tool-btn" data-tool="RAY" id="toolRay" title="Ray Line"></button>
+      <button class="drawing-tool-btn" data-tool="HORIZONTAL_LINE" id="toolHorizontal" title="Horizontal Support/Resistance"></button>
+      <button class="drawing-tool-btn" data-tool="VERTICAL_LINE" id="toolVertical" title="Vertical Timeline"></button>
+      <button class="drawing-tool-btn" data-tool="PARALLEL_CHANNEL" id="toolChannel" title="Parallel Channel"></button>
+      <button class="drawing-tool-btn" data-tool="FIBONACCI" id="toolFibonacci" title="Fibonacci Retracement"></button>
+      <button class="drawing-tool-btn" data-tool="RECTANGLE" id="toolRectangle" title="Support/Resistance Box"></button>
+      <button class="drawing-tool-btn" data-tool="TEXT" id="toolText" title="Text Annotation"></button>
+      <div class="dock-separator"></div>
+      <button class="drawing-tool-btn" id="toolRuler" title="Measurement Ruler"></button>
+      <button class="drawing-tool-btn" id="toolMagnet" title="Magnet Mode"></button>
+      <button class="drawing-tool-btn" id="toolLock" title="Lock All Drawings"></button>
+      <button class="drawing-tool-btn" id="toolEye" title="Hide All Drawings"></button>
+      <button class="drawing-tool-btn" id="toolTrash" title="Clear All Drawings"></button>
     </aside>
 
-    <!-- Central Chart Canvas -->
-    <main class="chart-viewport" id="chartViewportMain">
-      <div class="canvas-hud">
-        <div class="hud-title">
-          <span id="hudSymbolName">Bitcoin / Tether USD</span>
-          <span style="font-size:11px; color:var(--color-bullish);" id="hudStatusBadge">● LIVE</span>
+    <!-- Central Chart Canvas Runway -->
+    <main class="chart-central-viewport" id="chartCentralViewport">
+      <!-- Top-Left Chart Overlay HUD -->
+      <div class="chart-hud-overlay">
+        <div class="hud-symbol-row">
+          <span class="hud-title-text" id="hudTitleText">Bitcoin / Tether USD · 15 · BINANCE</span>
+          <span class="hud-data-pill pill-live" id="hudDataBadge">
+            <span style="font-size:7px;">●</span> LIVE
+          </span>
         </div>
-        <div class="hud-ohlc" id="hudOhlcReadout">
-          <span>O: <b id="valO">60400.00</b></span>
-          <span>H: <b id="valH">60450.00</b></span>
-          <span>L: <b id="valL">60380.00</b></span>
-          <span>C: <b id="valC">60424.76</b></span>
-          <span style="color:var(--color-bullish);" id="valDelta">+124.76 (+0.21%)</span>
+        <div class="hud-ohlc-values-row" id="hudOhlcRow">
+          <span>O <b id="hudValO">60,334.19</b></span>
+          <span>H <b id="hudValH">60,491.20</b></span>
+          <span>L <b id="hudValL">60,296.25</b></span>
+          <span>C <b id="hudValC">60,424.76</b></span>
+          <span id="hudValDelta" style="color:var(--color-bullish); font-weight:700;">+90.57 (+0.15%)</span>
+        </div>
+        <div class="hud-indicator-readouts" id="hudIndicatorsRow">
+          <div class="hud-ind-item" style="color:#F5A623;">EMA 20 <b id="hudEma20Val">60,318.24</b></div>
+          <div class="hud-ind-item" style="color:#3B82F6;">EMA 50 <b id="hudEma50Val">60,287.63</b></div>
+          <div class="hud-ind-item" style="color:var(--color-bullish);">Volume BTC <b id="hudVolVal">428.51</b></div>
+          <div class="hud-ind-item" style="color:#C084FC;" id="hudRsiItem">RSI 14 <b id="hudRsiVal">62.36</b></div>
         </div>
       </div>
-      <canvas id="chartCanvas"></canvas>
 
-      <!-- Bottom Paper Cockpit -->
-      <div class="bottom-cockpit" id="paperCockpit">
-        <div class="cockpit-header">
-          <div class="cockpit-tabs" id="cockpitTabs">
-            <span class="cockpit-tab active" data-tab="POSITIONS" id="tabPositionsBtn">POSITIONS (0)</span>
-            <span class="cockpit-tab" data-tab="ORDERS" id="tabOrdersBtn">OPEN ORDERS (0)</span>
-            <span class="cockpit-tab" data-tab="HISTORY" id="tabHistoryBtn">TRADE HISTORY</span>
+      <!-- Main Canvas Runway -->
+      <div class="chart-canvas-layer">
+        <canvas id="chartCanvas"></canvas>
+      </div>
+
+      <!-- Bottom Paper Cockpit (220px) -->
+      <div class="bottom-paper-cockpit" id="bottomPaperCockpit">
+        <div class="cockpit-top-bar">
+          <div class="cockpit-tabs-list" id="cockpitTabsList">
+            <div class="cockpit-tab-item active" data-tab="POSITIONS" id="tabPositions">
+              <span>Positions</span>
+              <span class="cockpit-count-badge" id="positionsCountBadge">1</span>
+            </div>
+            <div class="cockpit-tab-item" data-tab="ORDERS" id="tabOrders">
+              <span>Orders</span>
+              <span class="cockpit-count-badge" id="ordersCountBadge">0</span>
+            </div>
+            <div class="cockpit-tab-item" data-tab="HISTORY" id="tabHistory">
+              <span>Order History</span>
+            </div>
+            <div class="cockpit-tab-item" data-tab="BLOTTER" id="tabBlotter">
+              <span>Trade Blotter</span>
+            </div>
           </div>
-          <div style="display:flex; align-items:center; gap:12px;">
-            <span style="color:var(--text-secondary); font-size:11px;">
-              USD: <b style="color:var(--text-primary);" id="cockpitUsdBalance">$100,000.00</b> |
-              INR: <b style="color:var(--text-primary);" id="cockpitInrBalance">₹10,00,000.00</b>
-            </span>
-            <button class="btn-action" style="padding:2px 8px; font-size:10px;" id="toggleCockpitBtn">▼ COLLAPSE</button>
+
+          <div class="cockpit-wallets-summary">
+            <div class="wallet-pill">
+              <span>USD Wallet</span>
+              <span class="wallet-val" id="usdWalletVal">$100,382.00</span>
+              <span id="usdChevronSlot"></span>
+            </div>
+            <div class="wallet-pill">
+              <span>INR Wallet</span>
+              <span class="wallet-val" id="inrWalletVal">₹10,00,000.00</span>
+              <span id="inrChevronSlot"></span>
+            </div>
+            <button class="header-icon-btn" id="toggleCockpitBtn" title="Toggle Cockpit"></button>
           </div>
         </div>
-        <div class="cockpit-body" id="cockpitContentArea">
-          <!-- Dynamically populated tables for Positions, Orders, Ledger -->
+
+        <div class="cockpit-content-container" id="cockpitContentContainer">
+          <!-- Dynamically populated positions / orders table -->
         </div>
       </div>
     </main>
 
-    <!-- Right Analytical Suite (~320px) -->
+    <!-- Right Analytical Suite (320px) -->
     <aside class="right-analytical-panel" id="rightAnalyticalPanel">
-      <div class="panel-header">
-        <span>WATCHLIST</span>
-        <span style="font-size:11px; color:var(--text-secondary);" id="wlCountLabel">7 TICKERS</span>
-      </div>
-      <div class="watchlist-list" id="watchlistContainer">
-        <!-- Watchlist items injected dynamically -->
+      <div class="panel-header-tabs">
+        <button class="suite-tab-btn active">Watchlist</button>
+        <button class="suite-tab-btn">Markets</button>
+        <button class="suite-tab-btn">News</button>
+        <button class="suite-tab-btn">Calendar</button>
       </div>
 
-      <!-- Selected Instrument Details Sub-Panel -->
-      <div class="details-subpanel" id="detailsSubpanel">
-        <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase;" id="detailVenue">BINANCE · CRYPTO SPOT</div>
-        <div style="font-family:var(--font-display); font-size:16px; font-weight:700;" id="detailFullName">Bitcoin / Tether USD</div>
-        <div class="hero-price" id="detailHeroPrice">$60,424.76</div>
-        <div style="font-size:11px; color:var(--color-bullish);" id="detailDelta">+124.76 (+0.21%)</div>
-        
-        <div style="margin-top:6px; font-size:11px; color:var(--text-secondary);">
-          <div id="detailVolLabel">Real Traded Volume: 5,275.4 BTC</div>
-          <div class="vol-ratio-bar">
-            <div class="vol-ratio-fill"></div>
+      <div class="watchlist-control-bar">
+        <button class="watchlist-dropdown-btn">
+          <span>My Watchlist</span>
+          <span id="wlDropdownChevronSlot"></span>
+        </button>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button class="header-icon-btn" id="addWatchlistBtn" title="Add Symbol"></button>
+          <button class="header-icon-btn" id="watchlistOptionsBtn" title="Watchlist Options"></button>
+        </div>
+      </div>
+
+      <!-- Watchlist Items -->
+      <div class="watchlist-scroll-container" id="watchlistScrollContainer">
+        <!-- Injected via TypeScript -->
+      </div>
+
+      <!-- Selected Instrument Details Sub-Section -->
+      <div class="instrument-details-pane" id="instrumentDetailsPane">
+        <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; font-weight:600;" id="detailsHeaderVenue">
+          BTCUSDT · Binance · Crypto
+        </div>
+
+        <div class="details-hero-row">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="detailsHeroBadgeSlot"></span>
+            <span style="font-family:var(--font-display); font-size:15px; font-weight:700;" id="detailsHeroName">Bitcoin / Tether USD</span>
+          </div>
+          <span class="hud-data-pill pill-live" id="detailsDataPill">● LIVE</span>
+        </div>
+
+        <div style="display:flex; align-items:baseline; justify-content:space-between;">
+          <div class="details-hero-price" id="detailsHeroPrice">$60,424.76</div>
+          <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--color-bullish);" id="detailsHeroDelta">+90.57 (+0.15%)</div>
+        </div>
+
+        <div class="stats-2x2-grid">
+          <div class="stat-box">
+            <span class="stat-label">24h High</span>
+            <span class="stat-val" id="stat24hHigh">60,781.20</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">24h Low</span>
+            <span class="stat-val" id="stat24hLow">59,842.10</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">24h Volume</span>
+            <span class="stat-val" id="stat24hVol">28,653.41 BTC</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">24h Turnover</span>
+            <span class="stat-val" id="stat24hTurnover">1.738B USDT</span>
+          </div>
+        </div>
+
+        <!-- Day Range Slider -->
+        <div class="day-range-wrapper">
+          <div class="range-labels-row">
+            <span id="dayRangeMin">58,910.00</span>
+            <span style="font-size:9px; letter-spacing:0.5px;">DAY RANGE</span>
+            <span id="dayRangeMax">60,781.20</span>
+          </div>
+          <div class="range-bar-track">
+            <div class="range-bar-fill" id="dayRangeFill"></div>
+            <div class="range-bar-pin" id="dayRangePin"></div>
           </div>
         </div>
       </div>
     </aside>
-
-    <!-- Far-Right Navigation Rail (~44px) -->
-    <div class="far-right-rail">
-      <button class="rail-btn active" id="toggleWatchlistRail" title="Toggle Watchlist">📑</button>
-      <button class="rail-btn" title="Alerts (Stage 11)">🔔</button>
-      <button class="rail-btn" title="Economic Calendar">📅</button>
-    </div>
   </div>
 
   <script type="module" src="./src/main.ts"></script>
